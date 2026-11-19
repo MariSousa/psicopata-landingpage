@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { trackPageView, trackContentsViewed } from '@/lib/tracking'
 import { AmazonButton, SectionDivider, AMAZON_PRIMEIRO_URL } from '@/components/AmazonButton'
+import capaPsicopata from '@/assets/livro-psicopata-1-f9909.jpg'
 
 export default function Index() {
   const topButtonRef = useRef<HTMLDivElement>(null)
@@ -91,7 +92,7 @@ export default function Index() {
           aria-hidden="true"
           className="absolute inset-0 pointer-events-none opacity-20 filter blur-2xl scale-125 transform"
           style={{
-            backgroundImage: "url('/capa-psicopata.svg')",
+            backgroundImage: `url('${capaPsicopata}')`,
             backgroundPosition: 'center',
             backgroundSize: 'cover',
           }}
@@ -114,10 +115,10 @@ export default function Index() {
             {/* Cover: max 42vh, contain, high priority */}
             <div className="my-2 flex items-center justify-center max-h-[42vh] w-full">
               <img
-                src="/capa-psicopata.svg"
-                alt="Capa do ebook Psicopata, de Mariana de Oliveira: capa noturna com um templo ao entardecer sobre o rio, flor de frangipani branca e detalhes dourados."
-                width={1200}
-                height={1800}
+                src={capaPsicopata}
+                alt="Capa do ebook Psicopata, de Mariana de Oliveira: cena noturna e quente vista de uma janela sobre o rio, com um templo ao entardecer, uma tigela de latão com flor de frangipani, pétalas com gotas de sangue, uma caixa entalhada com elefantes, fotografias e um mapa de Chiang Rai sobre madeira escura, com o título Psicopata em letras douradas ao centro."
+                width={1080}
+                height={1620}
                 fetchPriority="high"
                 className="max-h-[42vh] w-auto object-contain rounded shadow-2xl drop-shadow-[0_12px_24px_rgba(0,0,0,0.85)] border border-[#E6BC6E]/20"
               />
@@ -182,10 +183,10 @@ export default function Index() {
                   className="absolute -inset-1 rounded-lg bg-gradient-to-tr from-[#E6BC6E]/20 to-[#B97A2D]/10 blur-xl opacity-60"
                 />
                 <img
-                  src="/capa-psicopata.svg"
-                  alt="Capa do ebook Psicopata, de Mariana de Oliveira: capa noturna com um templo ao entardecer sobre o rio, flor de frangipani branca e detalhes dourados."
-                  width={1200}
-                  height={1800}
+                  src={capaPsicopata}
+                  alt="Capa do ebook Psicopata, de Mariana de Oliveira: cena noturna e quente vista de uma janela sobre o rio, com um templo ao entardecer, uma tigela de latão com flor de frangipani, pétalas com gotas de sangue, uma caixa entalhada com elefantes, fotografias e um mapa de Chiang Rai sobre madeira escura, com o título Psicopata em letras douradas ao centro."
+                  width={1080}
+                  height={1620}
                   fetchPriority="high"
                   className="relative max-h-[580px] w-auto object-contain rounded-md shadow-2xl drop-shadow-[0_20px_35px_rgba(0,0,0,0.9)] border border-[#E6BC6E]/25"
                 />
