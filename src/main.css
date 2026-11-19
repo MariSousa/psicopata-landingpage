@@ -1,0 +1,151 @@
+/* Global styles - Theme, typography, animations and design system for Psicopata landing page */
+
+/* Webfonts limit: exactly two web font families with display=swap */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-primary: #0b0705;
+    --bg-secondary: #140c08;
+    --text-primary: #efe6d3;
+    --text-secondary: #b9a98d;
+    --gold-start: #e6bc6e;
+    --gold-end: #b97a2d;
+    --crimson: #8b1116;
+
+    --background: 24 45% 3.5%;
+    --foreground: 41 45% 88%;
+    --card: 22 43% 5.5%;
+    --card-foreground: 41 45% 88%;
+    --border: 37 36% 22%;
+    --ring: 41 72% 66%;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: 'Lora', Georgia, serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* Headings: Cormorant Garamond */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--text-primary);
+  }
+
+  /* Accessibility focus ring */
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid #e6bc6e;
+    outline-offset: 3px;
+  }
+
+  /* Safe area support for mobile bottom bar */
+  .safe-area-bottom {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom, 1rem));
+  }
+}
+
+@layer utilities {
+  /* Gold Text Gradient */
+  .text-gold-gradient {
+    background: linear-gradient(135deg, #e6bc6e 0%, #d49e42 45%, #b97a2d 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Button Gold Gradient */
+  .bg-gold-gradient {
+    background: linear-gradient(135deg, #e6bc6e 0%, #c48834 100%);
+  }
+
+  /* Soft Gold Button Glow */
+  .gold-glow {
+    box-shadow: 0 0 24px rgba(230, 188, 110, 0.28);
+  }
+
+  .gold-glow:hover,
+  .gold-glow:focus {
+    box-shadow: 0 0 32px rgba(230, 188, 110, 0.45);
+  }
+
+  /* Subtle gold sheen effect on hover */
+  .gold-sheen {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .gold-sheen::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -100%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+      60deg,
+      rgba(255, 255, 255, 0) 20%,
+      rgba(255, 255, 255, 0.35) 50%,
+      rgba(255, 255, 255, 0) 80%
+    );
+    transform: rotate(25deg);
+    transition: transform 0.7s ease;
+    pointer-events: none;
+  }
+
+  .gold-sheen:hover::after {
+    transform: translate(100%, 100%) rotate(25deg);
+  }
+
+  /* Gold Divider Line */
+  .gold-divider-line {
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      rgba(185, 122, 45, 0) 0%,
+      rgba(230, 188, 110, 0.8) 50%,
+      rgba(185, 122, 45, 0) 100%
+    );
+  }
+
+  /* Native details summary custom marker removal */
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary {
+    list-style: none;
+  }
+}
+
+/* Animations respecting prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

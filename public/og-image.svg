@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="ogBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0a080d" />
+      <stop offset="50%" stop-color="#18111a" />
+      <stop offset="100%" stop-color="#0B0705" />
+    </linearGradient>
+    <linearGradient id="ogGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E6BC6E" />
+      <stop offset="50%" stop-color="#fdf1c8" />
+      <stop offset="100%" stop-color="#B97A2D" />
+    </linearGradient>
+    <linearGradient id="ogDivider" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#B97A2D" stop-opacity="0" />
+      <stop offset="50%" stop-color="#E6BC6E" stop-opacity="0.8" />
+      <stop offset="100%" stop-color="#B97A2D" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#ogBg)" />
+
+  <text x="600" y="140"
+        font-family="'Times New Roman', Georgia, serif"
+        font-size="20"
+        letter-spacing="8"
+        fill="#E6BC6E"
+        text-anchor="middle">DINASTIA EM RISCO</text>
+
+  <text x="600" y="180"
+        font-family="'Segoe UI', Roboto, sans-serif"
+        font-size="14"
+        letter-spacing="4"
+        fill="#B9A98D"
+        text-anchor="middle">UM LIVRO DA SÉRIE, FORA DAS TEMPORADAS</text>
+
+  <line x1="450" y1="210" x2="750" y2="210" stroke="url(#ogDivider)" stroke-width="1.5" />
+
+  <text x="600" y="320"
+        font-family="'Times New Roman', Georgia, serif"
+        font-size="92"
+        font-weight="700"
+        letter-spacing="12"
+        fill="url(#ogGold)"
+        text-anchor="middle">PSICOPATA</text>
+
+  <text x="600" y="380"
+        font-family="'Times New Roman', Georgia, serif"
+        font-size="36"
+        fill="#EFE6D3"
+        text-anchor="middle">Mariana de Oliveira</text>
+
+  <text x="600" y="450"
+        font-family="'Times New Roman', Georgia, serif"
+        font-size="22"
+        font-style="italic"
+        fill="#B9A98D"
+        text-anchor="middle">Uma detetive de Los Angeles. Dois agentes do FBI desaparecidos. Uma herdeira em Chiang Rai.</text>
+
+  <rect x="470" y="500" width="260" height="52" rx="6" fill="#E6BC6E" />
+  <text x="600" y="534"
+        font-family="'Segoe UI', Roboto, sans-serif"
+        font-size="18"
+        font-weight="700"
+        letter-spacing="1"
+        fill="#0B0705"
+        text-anchor="middle">LER NA AMAZON</text>
+</svg>
