@@ -1,7 +1,7 @@
 /* Global styles - Theme, typography, animations and design system for Psicopata landing page */
 
 /* Webfonts limit: exactly two web font families with display=swap */
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -9,13 +9,13 @@
 
 @layer base {
   :root {
-    --bg-primary: #0b0705;
-    --bg-secondary: #140c08;
-    --text-primary: #efe6d3;
-    --text-secondary: #b9a98d;
-    --gold-start: #e6bc6e;
-    --gold-end: #b97a2d;
-    --crimson: #8b1116;
+    --psk-black: #090706;
+    --psk-black-brown: #160d0a;
+    --psk-wine: #390d18;
+    --psk-ruby: #721b2b;
+    --psk-gold: #b58a43;
+    --psk-gold-light: #d9b66f;
+    --psk-ivory: #e9dfcf;
 
     --background: 24 45% 3.5%;
     --foreground: 41 45% 88%;
@@ -27,16 +27,16 @@
 
   html {
     scroll-behavior: smooth;
-    background-color: var(--bg-primary);
-    color: var(--text-primary);
-    font-family: 'Lora', Georgia, serif;
+    background-color: var(--psk-black);
+    color: var(--psk-ivory);
+    font-family: 'Inter', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   body {
-    background-color: var(--bg-primary);
-    color: var(--text-primary);
+    background-color: var(--psk-black);
+    color: var(--psk-ivory);
     overflow-x: hidden;
     min-height: 100vh;
   }
@@ -51,14 +51,14 @@
     font-family: 'Cormorant Garamond', Georgia, serif;
     font-weight: 600;
     line-height: 1.1;
-    color: var(--text-primary);
+    color: var(--psk-ivory);
   }
 
   /* Accessibility focus ring */
   a:focus-visible,
   button:focus-visible,
   summary:focus-visible {
-    outline: 2px solid #e6bc6e;
+    outline: 2px solid var(--psk-gold-light);
     outline-offset: 3px;
   }
 
@@ -69,29 +69,35 @@
 }
 
 @layer utilities {
-  /* Gold Text Gradient */
+  /* Text serif helper */
+  .font-serif {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+  }
+
+  /* Aged gold text gradient */
   .text-gold-gradient {
-    background: linear-gradient(135deg, #e6bc6e 0%, #d49e42 45%, #b97a2d 100%);
+    background: linear-gradient(135deg, #d9b66f 0%, #b58a43 55%, #8a6428 100%);
     -webkit-background-clip: text;
+    background-clip: text;
     -webkit-text-fill-color: transparent;
   }
 
-  /* Button Gold Gradient */
+  /* Aged gold button gradient */
   .bg-gold-gradient {
-    background: linear-gradient(135deg, #e6bc6e 0%, #c48834 100%);
+    background: linear-gradient(135deg, #d9b66f 0%, #b58a43 100%);
   }
 
-  /* Soft Gold Button Glow */
+  /* Soft gold button glow */
   .gold-glow {
-    box-shadow: 0 0 24px rgba(230, 188, 110, 0.28);
+    box-shadow: 0 0 24px rgba(181, 138, 67, 0.3);
   }
 
   .gold-glow:hover,
   .gold-glow:focus {
-    box-shadow: 0 0 32px rgba(230, 188, 110, 0.45);
+    box-shadow: 0 0 34px rgba(217, 182, 111, 0.45);
   }
 
-  /* Subtle gold sheen effect on hover */
+  /* Subtle gold sheen on hover */
   .gold-sheen {
     position: relative;
     overflow: hidden;
@@ -107,7 +113,7 @@
     background: linear-gradient(
       60deg,
       rgba(255, 255, 255, 0) 20%,
-      rgba(255, 255, 255, 0.35) 50%,
+      rgba(255, 255, 255, 0.32) 50%,
       rgba(255, 255, 255, 0) 80%
     );
     transform: rotate(25deg);
@@ -119,14 +125,14 @@
     transform: translate(100%, 100%) rotate(25deg);
   }
 
-  /* Gold Divider Line */
+  /* Gold divider line */
   .gold-divider-line {
     height: 1px;
     background: linear-gradient(
       90deg,
-      rgba(185, 122, 45, 0) 0%,
-      rgba(230, 188, 110, 0.8) 50%,
-      rgba(185, 122, 45, 0) 100%
+      rgba(181, 138, 67, 0) 0%,
+      rgba(217, 182, 111, 0.8) 50%,
+      rgba(181, 138, 67, 0) 100%
     );
   }
 
@@ -138,14 +144,35 @@
   summary {
     list-style: none;
   }
+
+  /* Discreet entrance animation for revealed elements */
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.7s ease,
+      transform 0.7s ease;
+  }
+
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* Animations respecting prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
   }
 }

@@ -1,12 +1,35 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { trackPageView, trackContentsViewed } from '@/lib/tracking'
 import { AmazonButton, SectionDivider, AMAZON_PRIMEIRO_URL } from '@/components/AmazonButton'
+import { useRevealOnScroll } from '@/hooks/use-reveal'
+import {
+  QueenSilhouette,
+  FallenQueenSilhouette,
+  LensIcon,
+  DuelIcon,
+  CrownIcon,
+} from '@/components/chess-icons'
+
 import capaPsicopata from '@/assets/livro-psicopata-1-f9909.jpg'
+import imgDamas from '@/assets/rainha-dourada-contra-rubi-sob-a-chuva-1-d563e.png'
+import imgCarter from '@/assets/conflito-a-luz-das-persianas-4-0b03b.png'
+import imgPatio from '@/assets/patio-tailandes-iluminado-apos-a-chuva-3-f07c1.png'
+
+/* Reveal helper: wraps children in a div that fades in on scroll */
+function Reveal({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const observe = useRevealOnScroll()
+  return (
+    <div ref={(node) => observe(node)} className={`reveal ${className}`}>
+      {children}
+    </div>
+  )
+}
 
 export default function Index() {
   const topButtonRef = useRef<HTMLDivElement>(null)
   const closingButtonRef = useRef<HTMLDivElement>(null)
-  const excerptSectionRef = useRef<HTMLElement>(null)
+  const storySectionRef = useRef<HTMLElement>(null)
 
   // Mobile fixed bar visibility state
   const [showMobileBar, setShowMobileBar] = useState(false)
@@ -15,11 +38,11 @@ export default function Index() {
     // 1. Trigger page_viewed (and server Conversions API) once per visit
     trackPageView()
 
-    // 2. Observer for excerpt section: trigger contents_viewed at 50% visibility
-    const excerptEl = excerptSectionRef.current
-    let excerptObserver: IntersectionObserver | null = null
-    if (excerptEl) {
-      excerptObserver = new IntersectionObserver(
+    // 2. Observer for the story/content section: trigger contents_viewed at 50% visibility
+    const storyEl = storySectionRef.current
+    let storyObserver: IntersectionObserver | null = null
+    if (storyEl) {
+      storyObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
             if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
@@ -29,10 +52,10 @@ export default function Index() {
         },
         { threshold: 0.5 },
       )
-      excerptObserver.observe(excerptEl)
+      storyObserver.observe(storyEl)
     }
 
-    // 3. Observers for Mobile Fixed Bottom Bar (Section 9):
+    // 3. Observers for Mobile Fixed Bottom Bar:
     // Appears when top button leaves the screen, hides when closing button enters the screen.
     const topBtn = topButtonRef.current
     const closingBtn = closingButtonRef.current
@@ -74,113 +97,119 @@ export default function Index() {
     }
 
     return () => {
-      if (excerptObserver && excerptEl) excerptObserver.unobserve(excerptEl)
+      if (storyObserver && storyEl) storyObserver.unobserve(storyEl)
       if (topObserver && topBtn) topObserver.unobserve(topBtn)
       if (closingObserver && closingBtn) closingObserver.unobserve(closingBtn)
     }
   }, [])
 
   return (
-    <div className="min-h-screen bg-[#0B0705] text-[#EFE6D3] selection:bg-[#E6BC6E] selection:text-[#0B0705]">
-      {/* SEÇÃO 1 — TOPO (Primeira tela inteira no celular sem rolagem) */}
+    <div className="min-h-screen bg-[#090706] text-[#E9DFCF] selection:bg-[#D9B66F] selection:text-[#090706]">
+      {/* ============ S1 — HERO ============ */}
       <header
-        className="relative overflow-hidden bg-[#0B0705] border-b border-[#1f1510]/50"
+        className="relative overflow-hidden bg-[#090706] border-b border-[#390D18]/40"
         style={{ minHeight: '100svh' }}
       >
-        {/* Background blurred cover layer */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 pointer-events-none opacity-20 filter blur-2xl scale-125 transform"
-          style={{
-            backgroundImage: `url('${capaPsicopata}')`,
-            backgroundPosition: 'center',
-            backgroundSize: 'cover',
-          }}
-        />
-        {/* Darkening gradient over the blurred cover */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-[#0B0705]/80 via-[#0B0705]/95 to-[#0B0705] pointer-events-none"
-        />
-
-        {/* Content container: Mobile single-column (tight, <= 42vh cover), Desktop two-column */}
-        <div className="relative z-10 max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8 h-full min-h-[100svh] flex flex-col justify-between sm:justify-center py-4 sm:py-12">
+        {/* Mobile: full-bleed cinematic image; Desktop: left text, right cover */}
+        <div className="relative z-10 max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 min-h-[100svh] flex flex-col sm:justify-center py-0 sm:py-12">
           {/* Mobile Layout (≤ 640px) */}
-          <div className="flex flex-col sm:hidden items-center justify-between flex-1 py-1 text-center">
-            {/* Top Series Kicker */}
-            <p className="font-sans text-[11px] uppercase tracking-[0.16em] text-[#B9A98D] pt-1 leading-tight">
-              DINASTIA EM RISCO · UM LIVRO DA SÉRIE, FORA DAS TEMPORADAS
-            </p>
-
-            {/* Cover: max 42vh, contain, high priority */}
-            <div className="my-2 flex items-center justify-center max-h-[42vh] w-full">
+          <div className="flex flex-col sm:hidden min-h-[100svh]">
+            {/* Hero image: two queens, rain, Thai architecture */}
+            <div className="relative w-full">
               <img
-                src={capaPsicopata}
-                alt="Capa do ebook Psicopata, de Mariana de Oliveira: cena noturna e quente vista de uma janela sobre o rio, com um templo ao entardecer, uma tigela de latão com flor de frangipani, pétalas com gotas de sangue, uma caixa entalhada com elefantes, fotografias e um mapa de Chiang Rai sobre madeira escura, com o título Psicopata em letras douradas ao centro."
-                width={1080}
-                height={1620}
+                src={imgDamas}
+                alt="Duas rainhas de xadrez monumentais, uma dourada e uma vermelho-escura, frente a frente sobre um tabuleiro molhado pela chuva, com arquitetura tailandesa iluminada, orquídeas vermelhas e peças caídas ao fundo."
+                width={1696}
+                height={974}
                 fetchPriority="high"
-                className="max-h-[42vh] w-auto object-contain rounded shadow-2xl drop-shadow-[0_12px_24px_rgba(0,0,0,0.85)] border border-[#E6BC6E]/20"
+                className="w-full h-auto object-cover"
+              />
+              {/* Fade to black under the image */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-[#090706]"
               />
             </div>
 
-            {/* Title, Author, Subtitle, Button */}
-            <div className="w-full flex flex-col items-center">
-              <h1 className="text-[44px] leading-[1] font-bold text-gold-gradient tracking-tight mb-1">
-                Psicopata
+            {/* Title block */}
+            <div className="flex-1 flex flex-col items-center justify-center text-center px-1 py-6">
+              <p className="font-sans text-[11px] uppercase tracking-[0.22em] text-[#D9B66F] mb-1">
+                DINASTIA EM RISCO
+              </p>
+              <p className="font-sans text-[10px] uppercase tracking-[0.3em] text-[#B58A43] mb-3">
+                UM THRILLER POLICIAL
+              </p>
+              <h1 className="text-[52px] leading-[1] font-bold text-gold-gradient tracking-tight mb-4">
+                PSICOPATA
               </h1>
-              <p className="text-[17px] text-[#EFE6D3] font-serif mb-1.5">Mariana de Oliveira</p>
-              <p className="text-[14px] leading-[1.35] text-[#EFE6D3] font-serif max-w-[320px] mb-3">
-                Uma detetive de homicídios de Los Angeles viaja a Chiang Rai para investigar uma
-                herdeira que ninguém consegue provar culpada.
+              <p className="font-serif text-[19px] leading-[1.4] text-[#E9DFCF] max-w-[340px] mb-2">
+                Duas mulheres. Uma investigação. Um jogo em que ninguém revela todas as cartas.
+              </p>
+              <p className="font-serif text-[15px] leading-[1.5] text-[#B58A43] max-w-[340px] mb-1">
+                Carter Wessoe é uma detetive em busca de respostas. Sirin Wongsakul sabe muito mais
+                do que demonstra.
+              </p>
+              <p className="font-serif italic text-[14px] leading-[1.5] text-[#B9A98D] max-w-[320px] mb-5">
+                Em Chiang Rai, a verdade pode ser a jogada mais perigosa de todas.
               </p>
 
               {/* Observed top button for mobile sticky bar trigger */}
               <div ref={topButtonRef} className="w-full max-w-[340px]">
-                <AmazonButton className="w-full" />
+                <AmazonButton className="w-full">Ler na Amazon</AmazonButton>
               </div>
-
-              <p className="font-sans text-[11px] text-[#B9A98D] mt-1.5 tracking-wide pb-1">
-                Ebook Kindle · Thriller policial
-              </p>
             </div>
           </div>
 
-          {/* Desktop & Tablet Layout (> 640px) */}
+          {/* Desktop & Tablet Layout (> 640px): text left, cover right */}
           <div className="hidden sm:grid sm:grid-cols-12 sm:gap-10 lg:gap-14 items-center py-6">
+            {/* Image as full-bleed background on desktop */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 -z-10 pointer-events-none"
+              style={{
+                backgroundImage: `url('${imgDamas}')`,
+                backgroundPosition: 'center 30%',
+                backgroundSize: 'cover',
+              }}
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 -z-10 bg-gradient-to-r from-[#090706] via-[#090706]/88 to-[#090706]/35 pointer-events-none"
+            />
+
             {/* Text left column */}
             <div className="sm:col-span-7 flex flex-col items-start text-left">
-              <p className="font-sans text-[13px] uppercase tracking-[0.18em] text-[#B9A98D] mb-3">
-                DINASTIA EM RISCO · UM LIVRO DA SÉRIE, FORA DAS TEMPORADAS
+              <p className="font-sans text-[13px] uppercase tracking-[0.24em] text-[#D9B66F] mb-2">
+                DINASTIA EM RISCO
               </p>
-              <h1 className="text-[64px] lg:text-[82px] leading-[1.02] font-bold text-gold-gradient tracking-tight mb-3">
-                Psicopata
+              <p className="font-sans text-[11px] uppercase tracking-[0.32em] text-[#B58A43] mb-5">
+                UM THRILLER POLICIAL
+              </p>
+              <h1 className="text-[72px] lg:text-[96px] leading-[1] font-bold text-gold-gradient tracking-tight mb-5">
+                PSICOPATA
               </h1>
-              <p className="text-[24px] lg:text-[28px] text-[#EFE6D3] font-serif mb-5 font-medium">
-                Mariana de Oliveira
+              <p className="font-serif text-[24px] lg:text-[27px] leading-[1.4] text-[#E9DFCF] max-w-[540px] mb-4">
+                Duas mulheres. Uma investigação. Um jogo em que ninguém revela todas as cartas.
               </p>
-              <p className="text-[19px] lg:text-[21px] leading-[1.6] text-[#EFE6D3] font-serif max-w-[540px] mb-8">
-                Uma detetive de homicídios de Los Angeles viaja a Chiang Rai para investigar uma
-                herdeira que ninguém consegue provar culpada.
+              <p className="font-serif text-[19px] lg:text-[21px] leading-[1.6] text-[#B58A43] max-w-[520px] mb-2">
+                Carter Wessoe é uma detetive em busca de respostas. Sirin Wongsakul sabe muito mais
+                do que demonstra.
+              </p>
+              <p className="font-serif italic text-[17px] lg:text-[19px] leading-[1.6] text-[#B9A98D] max-w-[480px] mb-8">
+                Em Chiang Rai, a verdade pode ser a jogada mais perigosa de todas.
               </p>
 
-              {/* Button & Kicker */}
-              <div className="w-full sm:w-auto">
-                <div className="w-full sm:w-[320px]">
-                  <AmazonButton className="w-full" />
-                </div>
-                <p className="font-sans text-[13px] text-[#B9A98D] mt-2.5 tracking-wide">
-                  Ebook Kindle · Thriller policial
-                </p>
+              <div className="w-full sm:w-[320px]">
+                <AmazonButton className="w-full">Ler na Amazon</AmazonButton>
               </div>
             </div>
 
-            {/* Cover right column */}
+            {/* Cover right column (also observed by the mobile bar, hidden ≤sm) */}
             <div className="sm:col-span-5 flex justify-center lg:justify-end">
-              <div className="relative group">
+              <div ref={topButtonRef} className="relative group">
                 <div
                   aria-hidden="true"
-                  className="absolute -inset-1 rounded-lg bg-gradient-to-tr from-[#E6BC6E]/20 to-[#B97A2D]/10 blur-xl opacity-60"
+                  className="absolute -inset-1 rounded-lg bg-gradient-to-tr from-[#B58A43]/25 to-[#721B2B]/15 blur-xl opacity-60"
                 />
                 <img
                   src={capaPsicopata}
@@ -188,7 +217,7 @@ export default function Index() {
                   width={1080}
                   height={1620}
                   fetchPriority="high"
-                  className="relative max-h-[580px] w-auto object-contain rounded-md shadow-2xl drop-shadow-[0_20px_35px_rgba(0,0,0,0.9)] border border-[#E6BC6E]/25"
+                  className="relative max-h-[580px] w-auto object-contain rounded-md shadow-2xl drop-shadow-[0_20px_35px_rgba(0,0,0,0.9)] border border-[#D9B66F]/25"
                 />
               </div>
             </div>
@@ -197,480 +226,557 @@ export default function Index() {
       </header>
 
       <main className="relative">
-        {/* SEÇÃO 2 — SINOPSE */}
+        {/* ============ S2 — DUAS MULHERES. DOIS JOGOS. ============ */}
         <section
-          aria-labelledby="sinopse-heading"
-          className="bg-[#0B0705] py-16 sm:py-24 px-4 sm:px-6"
+          aria-labelledby="duas-heading"
+          className="bg-[#160D0A] py-16 sm:py-24 px-4 sm:px-6 border-t border-b border-[#390D18]/40"
         >
-          <div className="max-w-[620px] mx-auto">
-            <h2
-              id="sinopse-heading"
-              className="text-[32px] sm:text-[42px] leading-tight font-semibold text-gold-gradient mb-8 sm:mb-10 text-center sm:text-left"
-            >
-              O que aconteceu em Chiang Rai
-            </h2>
+          <div className="max-w-[1180px] mx-auto">
+            <Reveal>
+              <h2 className="text-[34px] sm:text-[46px] leading-tight font-semibold text-gold-gradient mb-10 sm:mb-14 text-center">
+                DUAS MULHERES. DOIS JOGOS.
+              </h2>
+            </Reveal>
 
-            <div className="space-y-6 text-[18px] sm:text-[20px] leading-[1.7] text-[#EFE6D3] font-serif">
-              <p>
-                Dois agentes do FBI foram enviados ao norte da Tailândia em abril. Em maio, depois
-                de uma última mensagem, deixaram de dar notícias. Já fazia sete semanas. A analista
-                que os antecedeu também não voltou: mora hoje num apartamento pago pela mulher que
-                devia investigar.
+            <Reveal>
+              <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-8 md:gap-0 items-stretch">
+                {/* Left: Carter (gold) */}
+                <article
+                  className="relative rounded-[6px] border border-[#B58A43]/30 bg-[#090706]/80 p-6 sm:p-8 flex flex-col items-center text-center md:items-start md:text-left overflow-hidden"
+                  style={{ boxShadow: '0 0 40px rgba(181, 138, 67, 0.08) inset' }}
+                >
+                  <div
+                    aria-hidden="true"
+                    className="absolute -top-10 -right-10 w-40 h-40 rounded-full blur-3xl opacity-30"
+                    style={{ background: 'radial-gradient(circle, #B58A43 0%, transparent 70%)' }}
+                  />
+                  <QueenSilhouette className="w-16 h-16 text-[#B58A43] mb-4" />
+                  <h3 className="font-sans text-[20px] font-bold uppercase tracking-[0.14em] text-[#D9B66F] mb-3">
+                    CARTER WESSOE
+                  </h3>
+                  <p className="font-serif text-[17px] sm:text-[19px] leading-[1.65] text-[#E9DFCF]">
+                    Uma detetive que procura respostas, observa detalhes e sabe que nem toda verdade
+                    é revelada espontaneamente.
+                  </p>
+                </article>
+
+                {/* Center: board composition */}
+                <div
+                  aria-hidden="true"
+                  className="relative flex flex-col items-center justify-center px-2 md:px-4"
+                >
+                  {/* Vertical gold line (desktop) / horizontal (mobile) */}
+                  <div className="md:hidden w-40 h-px gold-divider-line mb-4" />
+                  {/* Suggested board: alternating squares */}
+                  <div className="grid grid-cols-4 grid-rows-4 w-28 h-28 rounded-sm overflow-hidden opacity-90 border border-[#B58A43]/40">
+                    {Array.from({ length: 16 }).map((_, i) => (
+                      <div
+                        key={i}
+                        style={{
+                          background: (Math.floor(i / 4) + i) % 2 === 0 ? '#160D0A' : '#390D18',
+                        }}
+                      />
+                    ))}
+                  </div>
+                  <FallenQueenSilhouette className="w-8 h-8 text-[#721B2B] mt-3 rotate-[-18deg] opacity-80" />
+                  <div className="hidden md:block w-px flex-1 gold-divider-line mt-4" />
+                  <div className="md:hidden w-40 h-px gold-divider-line mt-4" />
+                </div>
+
+                {/* Right: Sirin (wine) */}
+                <article
+                  className="relative rounded-[6px] border border-[#721B2B]/50 bg-[#090706]/80 p-6 sm:p-8 flex flex-col items-center text-center md:items-start md:text-left overflow-hidden"
+                  style={{ boxShadow: '0 0 40px rgba(114, 27, 43, 0.12) inset' }}
+                >
+                  <div
+                    aria-hidden="true"
+                    className="absolute -top-10 -right-10 w-40 h-40 rounded-full blur-3xl opacity-30"
+                    style={{ background: 'radial-gradient(circle, #721B2B 0%, transparent 70%)' }}
+                  />
+                  <QueenSilhouette className="w-16 h-16 text-[#721B2B] mb-4" />
+                  <h3 className="font-sans text-[20px] font-bold uppercase tracking-[0.14em] text-[#721B2B] mb-3 [text-shadow:0_0_18px_rgba(114,27,43,0.9)]">
+                    SIRIN WONGSAKUL
+                  </h3>
+                  <p className="font-serif text-[17px] sm:text-[19px] leading-[1.65] text-[#E9DFCF]">
+                    Uma mulher cercada por poder e segredos, que conhece o valor de uma informação e
+                    sabe que nem toda jogada precisa ser anunciada.
+                  </p>
+                </article>
+              </div>
+            </Reveal>
+
+            <Reveal>
+              <div className="mt-12 sm:mt-16 text-center max-w-[640px] mx-auto">
+                <p className="font-sans text-[18px] sm:text-[22px] font-bold uppercase tracking-[0.18em] text-[#D9B66F] mb-4">
+                  ELAS SE OBSERVAM. SE TESTAM. SE MANIPULAM.
+                </p>
+                <p className="font-serif text-[17px] sm:text-[20px] leading-[1.6] text-[#B9A98D]">
+                  E quanto mais se aproximam da verdade, mais difícil fica saber quem está
+                  conduzindo o jogo.
+                </p>
+              </div>
+            </Reveal>
+          </div>
+
+          <SectionDivider />
+        </section>
+
+        {/* ============ S3 — UMA INVESTIGAÇÃO EM CHIANG RAI ============ */}
+        <section
+          aria-labelledby="chiang-heading"
+          className="relative py-20 sm:py-32 px-4 sm:px-6 overflow-hidden"
+        >
+          {/* Background: Thai courtyard after the rain */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              backgroundImage: `url('${imgPatio}')`,
+              backgroundPosition: 'center',
+              backgroundSize: 'cover',
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-b from-[#090706] via-[#090706]/78 to-[#090706] pointer-events-none"
+          />
+
+          <div className="relative z-10 max-w-[680px] mx-auto text-center">
+            <Reveal>
+              <p className="font-sans text-[12px] uppercase tracking-[0.28em] text-[#B58A43] mb-4">
+                UMA INVESTIGAÇÃO EM CHIANG RAI
               </p>
-              <p>
-                Essa mulher é Sirin Wongsakul, vinte e nove anos. Herdou do pai um hotel no centro
-                de Chiang Rai, uma casa de massagem e uma transportadora com licença para cruzar a
-                fronteira. O que o FBI sabe sobre ela é muito. O que consegue provar é pouco.
-              </p>
-              <p>
-                A detetive Carter Wessoe, de homicídios de Los Angeles, é enviada sozinha, com o
-                próprio nome, o próprio distintivo e nenhum poder de prisão. Precisa descobrir o que
-                aconteceu com os dois agentes e reunir provas que se sustentem num tribunal.
-              </p>
-              <p>
-                Em Chiang Rai, Carter conhece as mulheres que passaram pelo hotel e percebe que,
-                para entender Sirin, precisa também ouvir a voz dela.
-              </p>
+              <h2 className="text-[30px] sm:text-[42px] leading-[1.15] font-semibold text-[#E9DFCF] mb-8">
+                DOIS AMERICANOS DESAPARECERAM. A VERDADE ESTÁ À ESPREITA.
+              </h2>
+            </Reveal>
+            <Reveal>
+              <div className="space-y-5 font-serif text-[18px] sm:text-[20px] leading-[1.7] text-[#E9DFCF]">
+                <p>
+                  Em Chiang Rai, o desaparecimento de dois americanos coloca Carter Wessoe diante de
+                  uma investigação que vai muito além das primeiras pistas.
+                </p>
+                <p>
+                  Entre segredos familiares, interesses ocultos e informações cuidadosamente
+                  controladas, cada descoberta abre novas perguntas.
+                </p>
+                <p className="italic text-[#D9B66F]">
+                  E uma aproximação aparentemente cordial pode esconder muito mais do que parece.
+                </p>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* ============ S4 — NEM TODA JOGADA É VISÍVEL ============ */}
+        <section
+          aria-labelledby="jogadas-heading"
+          className="bg-[#160D0A] py-16 sm:py-24 px-4 sm:px-6 border-t border-[#390D18]/40"
+        >
+          <div className="max-w-[1180px] mx-auto">
+            <Reveal>
+              <h2 className="text-[32px] sm:text-[42px] leading-tight font-semibold text-gold-gradient mb-10 sm:mb-14 text-center">
+                NEM TODA JOGADA É VISÍVEL
+              </h2>
+            </Reveal>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 sm:gap-10">
+              {/* Block 1: Investigation */}
+              <Reveal>
+                <article className="h-full bg-[#090706]/70 rounded-[6px] overflow-hidden border border-[#B58A43]/25">
+                  <img
+                    src={imgCarter}
+                    alt="Recorte: rainha dourada sobre tabuleiro de mármore, com mapa antigo, fotografias, canaeta e xícara de chá à luz quente de persianas."
+                    loading="lazy"
+                    width={768}
+                    height={440}
+                    className="w-full h-44 object-cover object-top"
+                    style={{ objectPosition: '50% 18%' }}
+                  />
+                  <div className="p-6">
+                    <h3 className="font-sans text-[18px] font-bold uppercase tracking-[0.14em] text-[#D9B66F] mb-2">
+                      INVESTIGAÇÃO
+                    </h3>
+                    <p className="font-serif text-[16px] sm:text-[17px] leading-[1.65] text-[#B9A98D]">
+                      Pistas, desaparecimentos e verdades escondidas sob versões cuidadosamente
+                      construídas.
+                    </p>
+                  </div>
+                </article>
+              </Reveal>
+
+              {/* Block 2: Psychological games */}
+              <Reveal>
+                <article className="h-full bg-[#090706]/70 rounded-[6px] overflow-hidden border border-[#721B2B]/35">
+                  <div
+                    className="w-full h-44 relative overflow-hidden"
+                    style={{
+                      background:
+                        'radial-gradient(ellipse at 30% 30%, #390D18 0%, #160D0A 55%, #090706 100%)',
+                    }}
+                    aria-hidden="true"
+                  >
+                    {/* Two queens facing each other, board suggested by light */}
+                    <QueenSilhouette className="absolute left-[16%] bottom-4 w-14 h-14 text-[#B58A43]/85" />
+                    <QueenSilhouette className="absolute right-[16%] bottom-4 w-14 h-14 text-[#721B2B]" />
+                    <div className="absolute bottom-0 inset-x-0 h-16 opacity-40" />
+                    <DuelIcon className="absolute top-4 right-4 w-6 h-6 text-[#721B2B]" />
+                  </div>
+                  <div className="p-6">
+                    <h3 className="font-sans text-[18px] font-bold uppercase tracking-[0.14em] text-[#D9B66F] mb-2">
+                      JOGOS PSICOLÓGICOS
+                    </h3>
+                    <p className="font-serif text-[16px] sm:text-[17px] leading-[1.65] text-[#B9A98D]">
+                      Duas perspectivas, duas narradoras e uma relação em que confiança e
+                      manipulação se confundem.
+                    </p>
+                  </div>
+                </article>
+              </Reveal>
+
+              {/* Block 3: Secrets and power */}
+              <Reveal>
+                <article className="h-full bg-[#090706]/70 rounded-[6px] overflow-hidden border border-[#B58A43]/25">
+                  <div
+                    className="w-full h-44 relative overflow-hidden"
+                    style={{
+                      background:
+                        'radial-gradient(ellipse at 70% 30%, #390D18 0%, #160D0A 55%, #090706 100%)',
+                    }}
+                    aria-hidden="true"
+                  >
+                    {/* Courtyard recorte (lanterns side) as light veil + crown icon */}
+                    <img
+                      src={imgPatio}
+                      alt="Recorte: pátio de hotel antigo tailandês à noite, com lanternas douradas refletidas no piso molhado e cortinas vermelhas."
+                      loading="lazy"
+                      width={768}
+                      height={440}
+                      className="absolute inset-0 w-full h-full object-cover opacity-70"
+                      style={{ objectPosition: '20% 60%' }}
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-t from-[#090706]/85 to-transparent"
+                    />
+                    <CrownIcon className="absolute top-4 right-4 w-6 h-6 text-[#D9B66F]" />
+                  </div>
+                  <div className="p-6">
+                    <h3 className="font-sans text-[18px] font-bold uppercase tracking-[0.14em] text-[#D9B66F] mb-2">
+                      SEGREDOS E PODER
+                    </h3>
+                    <p className="font-serif text-[16px] sm:text-[17px] leading-[1.65] text-[#B9A98D]">
+                      Uma trama de interesses, influência e escolhas cujas consequências vão muito
+                      além do que parece.
+                    </p>
+                  </div>
+                </article>
+              </Reveal>
             </div>
           </div>
 
           <SectionDivider />
         </section>
 
-        {/* SEÇÃO 3 — POR QUE LER (fundo alternado #140C08) */}
+        {/* ============ S5 — CONHEÇA A HISTÓRIA (contents_viewed trigger) ============ */}
         <section
-          aria-labelledby="por-que-ler-heading"
-          className="bg-[#140C08] py-16 sm:py-24 px-4 sm:px-6 border-t border-b border-[#23150e]/60"
+          ref={storySectionRef}
+          aria-labelledby="historia-heading"
+          className="bg-[#090706] py-16 sm:py-24 px-4 sm:px-6"
         >
-          <div className="max-w-[680px] mx-auto">
-            <h2 id="por-que-ler-heading" className="sr-only">
-              Por que ler
-            </h2>
-
-            {/* Grade 2x2 (1 coluna no celular) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 sm:gap-10">
-              {/* Bloco 1: Duas narradoras */}
-              <div className="flex flex-col items-start bg-[#0B0705]/60 p-6 sm:p-7 rounded-[6px] border border-[#E6BC6E]/15">
-                <div className="text-[#E6BC6E] mb-4" aria-hidden="true">
-                  {/* Duas vozes/linhas sobrepostas */}
-                  <svg
-                    width="28"
-                    height="28"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-                    <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                    <line x1="12" x2="12" y1="19" y2="22" />
-                  </svg>
-                </div>
-                <h3 className="text-[24px] sm:text-[26px] font-semibold text-[#EFE6D3] mb-2">
-                  Duas narradoras
-                </h3>
-                <p className="text-[16px] sm:text-[17px] leading-[1.6] text-[#B9A98D] font-serif">
-                  Os capítulos de Carter e os de Sirin são narrados por cada uma delas, em primeira
-                  pessoa.
-                </p>
-              </div>
-
-              {/* Bloco 2: Investigação passo a passo */}
-              <div className="flex flex-col items-start bg-[#0B0705]/60 p-6 sm:p-7 rounded-[6px] border border-[#E6BC6E]/15">
-                <div className="text-[#E6BC6E] mb-4" aria-hidden="true">
-                  {/* Lupa sobre documento */}
-                  <svg
-                    width="28"
-                    height="28"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                    <polyline points="14 2 14 8 20 8" />
-                    <circle cx="11.5" cy="14.5" r="3" />
-                    <path d="m14 17 3 3" />
-                  </svg>
-                </div>
-                <h3 className="text-[24px] sm:text-[26px] font-semibold text-[#EFE6D3] mb-2">
-                  Investigação passo a passo
-                </h3>
-                <p className="text-[16px] sm:text-[17px] leading-[1.6] text-[#B9A98D] font-serif">
-                  Depoimentos, registros financeiros e contradições. O leitor acompanha o raciocínio
-                  da detetive.
-                </p>
-              </div>
-
-              {/* Bloco 3: Chiang Rai e a fronteira */}
-              <div className="flex flex-col items-start bg-[#0B0705]/60 p-6 sm:p-7 rounded-[6px] border border-[#E6BC6E]/15">
-                <div className="text-[#E6BC6E] mb-4" aria-hidden="true">
-                  {/* Mapa / Rio */}
-                  <svg
-                    width="28"
-                    height="28"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
-                    <line x1="9" x2="9" y1="3" y2="18" />
-                    <line x1="15" x2="15" y1="6" y2="21" />
-                  </svg>
-                </div>
-                <h3 className="text-[24px] sm:text-[26px] font-semibold text-[#EFE6D3] mb-2">
-                  Chiang Rai e a fronteira
-                </h3>
-                <p className="text-[16px] sm:text-[17px] leading-[1.6] text-[#B9A98D] font-serif">
-                  Chiang Rai, Mae Sai e Chiang Saen, à beira do Mekong, entre hotéis, mercados
-                  noturnos e estradas de carga.
-                </p>
-              </div>
-
-              {/* Bloco 4: Um livro da série */}
-              <div className="flex flex-col items-start bg-[#0B0705]/60 p-6 sm:p-7 rounded-[6px] border border-[#E6BC6E]/15">
-                <div className="text-[#E6BC6E] mb-4" aria-hidden="true">
-                  {/* Lombo de livro */}
-                  <svg
-                    width="28"
-                    height="28"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" />
-                    <path d="M6 6h10" />
-                    <path d="M6 10h10" />
-                  </svg>
-                </div>
-                <h3 className="text-[24px] sm:text-[26px] font-semibold text-[#EFE6D3] mb-2">
-                  Um livro da série
-                </h3>
-                <p className="text-[16px] sm:text-[17px] leading-[1.6] text-[#B9A98D] font-serif">
-                  Passa-se entre Dinastia de Sal e Dinastia de Papel. Pode ser lido sozinho, mas
-                  rende mais para quem já conhece a série.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <SectionDivider />
-        </section>
-
-        {/* SEÇÃO 4 — TRECHO (fundo alternado #140C08) */}
-        <section
-          ref={excerptSectionRef}
-          aria-labelledby="trecho-heading"
-          className="bg-[#140C08] py-16 sm:py-24 px-4 sm:px-6 relative"
-        >
-          <div className="max-w-[620px] mx-auto">
-            <h2
-              id="trecho-heading"
-              className="text-[32px] sm:text-[42px] leading-tight font-semibold text-gold-gradient mb-2 text-center"
-            >
-              Leia o começo
-            </h2>
-
-            <p className="font-sans text-[13px] sm:text-[14px] uppercase tracking-[0.14em] text-[#B9A98D] text-center mb-10">
-              Prólogo · Sirin · Chiang Rai, sexta-feira
-            </p>
-
-            {/* Trecho composto como página de livro */}
-            <div className="relative text-[18px] sm:text-[20px] leading-[1.7] text-[#EFE6D3] font-serif space-y-6">
-              <p>
-                Meu pai morreu numa terça-feira de agosto do ano passado, tarde da noite, no chão do
-                escritório do meu avô.
+          <div className="max-w-[680px] mx-auto text-center">
+            <Reveal>
+              <p className="font-sans text-[12px] uppercase tracking-[0.28em] text-[#B58A43] mb-4">
+                CONHEÇA A HISTÓRIA
               </p>
-              <p>
-                Eu estava sentada na poltrona de couro do canto, a que ninguém usava, com um livro
-                de contabilidade aberto no colo. Ele estava atrás da mesa, conferindo os números da
-                transportadora, com os óculos na ponta do nariz e um copo de uísque com gelo ao lado
-                do cotovelo. Reclamou do despachante de Mae Sai. Pediu que eu lembrasse a cozinha de
-                comprar mais gengibre. Depois pôs a mão no peito, do lado esquerdo, e ficou parado,
-                com a boca um pouco aberta, como quem tenta lembrar uma palavra. Tentou se levantar.
-                Derrubou o copo. Caiu de lado, entre a cadeira e o armário de aço, e ficou no chão,
-                com o rosto virado para mim.
-              </p>
-              <p>Eu não me levantei logo.</p>
-              <p>
-                Fiquei na poltrona, com o livro no colo, olhando. Ele olhava para mim do chão. Os
-                olhos dele estavam abertos e me pediam alguma coisa. A mão direita se mexia em cima
-                do tapete, devagar, abrindo e fechando. O gelo do copo derramado derretia numa poça
-                pequena perto da cabeça dele. O relógio de parede, que tinha sido do meu avô, fazia
-                o barulho de sempre.
-              </p>
-              <p className="font-medium text-[#EFE6D3]">Onze minutos.</p>
-              <p>
-                Depois fechei o livro, pus em cima da mesa, peguei o telefone e liguei para o Lung
-                Chit, que estava no pátio, e disse com a voz certa, a voz de uma filha assustada,
-                que o meu pai tinha caído e não respondia.
-              </p>
-              <p>
-                O Lung Chit subiu a escada correndo. A ambulância chegou em dezoito minutos. O
-                médico disse que o coração dele tinha parado antes de bater no chão e que ninguém
-                poderia ter feito nada. Eu assenti. Chorei no corredor do hospital, encostada no
-                ombro do Lung Chit, e o Lung Chit chorou também, de verdade, porque tinha trabalhado
-                para o meu avô e depois para o meu pai durante trinta e quatro anos e não sabia
-                trabalhar para mais ninguém.
-              </p>
-              <p>
-                No dia seguinte ao funeral, ele subiu ao escritório, ficou de pé ao lado do armário
-                de aço e me perguntou o que eu queria que ele fizesse.
-              </p>
-              <p className="pb-16">
-                Eu tinha vinte e oito anos. Desde aquele dia, ele faz o que eu quero.
-              </p>
+              <h2 className="text-[32px] sm:text-[44px] leading-tight font-semibold text-gold-gradient mb-10">
+                UMA HISTÓRIA CONTADA POR DOIS LADOS.
+              </h2>
+            </Reveal>
 
-              {/* Degradê estático que some para o fundo da seção (#140C08, ~120px) */}
+            {/* Two queens facing each other, thin gold line between them */}
+            <Reveal>
               <div
+                className="flex items-center justify-center gap-5 sm:gap-8 mb-10"
                 aria-hidden="true"
-                className="absolute bottom-0 left-0 right-0 h-[140px] pointer-events-none bg-gradient-to-t from-[#140C08] via-[#140C08]/85 to-transparent"
-              />
-            </div>
-
-            {/* Botão e chamada de continuação */}
-            <div className="mt-8 flex flex-col items-center text-center">
-              <div className="w-full sm:w-[340px]">
-                <AmazonButton className="w-full" />
+              >
+                <QueenSilhouette className="w-14 sm:w-16 h-14 sm:h-16 text-[#B58A43]" />
+                <div className="w-16 sm:w-24 h-px gold-divider-line" />
+                <QueenSilhouette className="w-14 sm:w-16 h-14 sm:h-16 text-[#721B2B]" />
               </div>
-              <p className="font-sans text-[13px] text-[#B9A98D] mt-3 tracking-wide">
-                Continue a leitura na Amazon.
-              </p>
-            </div>
+            </Reveal>
+
+            <Reveal>
+              <div className="space-y-5 font-serif text-[18px] sm:text-[20px] leading-[1.7] text-[#E9DFCF]">
+                <p>
+                  Em Psicopata, Carter Wessoe e Sirin Wongsakul narram suas próprias perspectivas em
+                  primeira pessoa.
+                </p>
+                <p>
+                  O leitor acompanha os acontecimentos por diferentes olhares, descobrindo que a
+                  mesma situação pode adquirir significados completamente diferentes dependendo de
+                  quem está contando.
+                </p>
+                <p className="italic text-[#D9B66F]">
+                  O que uma personagem revela pode ser tão importante quanto aquilo que escolhe
+                  esconder.
+                </p>
+                <p className="text-[#B9A98D]">
+                  A narrativa conduz o leitor por uma investigação policial, relações de poder,
+                  manipulação psicológica e segredos que se revelam aos poucos.
+                </p>
+              </div>
+            </Reveal>
           </div>
 
           <SectionDivider />
         </section>
 
-        {/* SEÇÃO 5 — AVISO DE CONTEÚDO (fundo alternado #0B0705) */}
+        {/* ============ S6 — LEIA O PRIMEIRO CAPÍTULO ============ */}
+        <section
+          aria-labelledby="capitulo-heading"
+          className="bg-[#160D0A] py-16 sm:py-24 px-4 sm:px-6 border-y border-[#390D18]/40"
+        >
+          <div className="max-w-[620px] mx-auto text-center">
+            <Reveal>
+              <h2 className="text-[30px] sm:text-[40px] leading-tight font-semibold text-gold-gradient mb-6">
+                ANTES DE CONHECER A VERDADE, LEIA O COMEÇO.
+              </h2>
+              <p className="font-serif text-[18px] sm:text-[20px] leading-[1.65] text-[#E9DFCF] mb-8">
+                Entre em Chiang Rai e conheça uma história em que até o silêncio pode esconder uma
+                intenção.
+              </p>
+              <div className="w-full sm:w-[340px] mx-auto">
+                <AmazonButton className="w-full">Ler na Amazon</AmazonButton>
+              </div>
+            </Reveal>
+          </div>
+
+          <SectionDivider />
+        </section>
+
+        {/* ============ S7 — SOBRE O LIVRO ============ */}
+        <section
+          aria-labelledby="sobre-heading"
+          className="bg-[#090706] py-16 sm:py-24 px-4 sm:px-6"
+        >
+          <div className="max-w-[980px] mx-auto grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-10 sm:gap-14 items-center">
+            <Reveal>
+              <div className="flex justify-center">
+                <div className="relative">
+                  <div
+                    aria-hidden="true"
+                    className="absolute -inset-1 rounded-lg bg-gradient-to-tr from-[#B58A43]/20 to-[#721B2B]/10 blur-lg opacity-50"
+                  />
+                  <img
+                    src={capaPsicopata}
+                    alt="Capa do ebook Psicopata, de Mariana de Oliveira: cena noturna e quente sobre o rio, com templo ao entardecer, tigela de latão com flor de frangipani, pétalas com gotas de sangue, caixa entalhada com elefantes, fotografias e mapa de Chiang Rai sobre madeira escura."
+                    loading="lazy"
+                    width={1080}
+                    height={1620}
+                    className="relative max-h-[420px] w-auto object-contain rounded-md shadow-2xl drop-shadow-[0_16px_30px_rgba(0,0,0,0.9)] border border-[#D9B66F]/25"
+                  />
+                </div>
+              </div>
+            </Reveal>
+
+            <Reveal>
+              <div>
+                <h2 className="text-[40px] sm:text-[52px] leading-tight font-bold text-gold-gradient mb-2 text-center sm:text-left">
+                  PSICOPATA
+                </h2>
+                <div className="w-24 h-px gold-divider-line mb-8 mx-auto sm:mx-0" />
+                <dl className="space-y-4 font-serif text-[17px] sm:text-[19px] leading-[1.6]">
+                  {[
+                    ['Título', 'Psicopata'],
+                    ['Autora', 'Mariana de Oliveira.'],
+                    ['Série', 'Dinastia em Risco.'],
+                    ['Gênero', 'Thriller policial e psicológico.'],
+                    ['Ambientação', 'Chiang Rai, Tailândia.'],
+                    [
+                      'Narrativa',
+                      'Primeira pessoa, com capítulos narrados por Carter Wessoe e Sirin Wongsakul.',
+                    ],
+                  ].map(([term, desc]) => (
+                    <div
+                      key={term}
+                      className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4"
+                    >
+                      <dt className="font-sans text-[12px] uppercase tracking-[0.18em] text-[#B58A43] sm:w-32 shrink-0">
+                        {term}
+                      </dt>
+                      <dd className="text-[#E9DFCF]">{desc}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* ============ S8 — CHAMADA FINAL ============ */}
+        <section
+          aria-labelledby="final-heading"
+          className="relative py-24 sm:py-36 px-4 sm:px-6 overflow-hidden text-center"
+        >
+          {/* Background: two queens recorte */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              backgroundImage: `url('${imgDamas}')`,
+              backgroundPosition: 'center 40%',
+              backgroundSize: 'cover',
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[#090706]/85 pointer-events-none"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-b from-[#090706] via-transparent to-[#090706] pointer-events-none"
+          />
+
+          <div className="relative z-10 max-w-[640px] mx-auto flex flex-col items-center">
+            <Reveal>
+              <h2 className="text-[44px] sm:text-[64px] leading-[1.05] font-bold text-gold-gradient tracking-tight mb-6">
+                O JOGO JÁ COMEÇOU.
+              </h2>
+              <p className="font-serif text-[19px] sm:text-[22px] leading-[1.6] text-[#E9DFCF] mb-2">
+                Você conhece a investigação. Conhece as peças. Mas ainda não sabe quem está
+                realmente no controle.
+              </p>
+              <p className="font-serif italic text-[18px] sm:text-[20px] text-[#D9B66F] mb-10">
+                Descubra Psicopata.
+              </p>
+            </Reveal>
+
+            {/* Observed closing button for mobile sticky bar trigger */}
+            <div ref={closingButtonRef} className="w-full sm:w-[380px] mb-10">
+              <Reveal>
+                <AmazonButton className="w-full min-h-[64px] text-[18px]">
+                  Comprar na Amazon
+                </AmazonButton>
+              </Reveal>
+            </div>
+
+            {/* Cover appearing again, small */}
+            <Reveal>
+              <img
+                src={capaPsicopata}
+                alt="Capa do ebook Psicopata, de Mariana de Oliveira."
+                loading="lazy"
+                width={1080}
+                height={1620}
+                className="max-h-[180px] w-auto object-contain rounded shadow-xl border border-[#D9B66F]/20"
+              />
+            </Reveal>
+          </div>
+        </section>
+
+        {/* ============ S9 — AVISO DE CONTEÚDO ============ */}
         <section
           aria-labelledby="aviso-heading"
-          className="bg-[#0B0705] py-14 sm:py-20 px-4 sm:px-6"
+          className="bg-[#090706] py-12 sm:py-16 px-4 sm:px-6"
         >
           <div className="max-w-[620px] mx-auto">
-            <div className="bg-[#140C08] rounded-[6px] border-l-[3px] border-l-[#8B1116] p-6 sm:p-8 shadow-lg border-y border-r border-[#24130d]/50">
-              <h2
-                id="aviso-heading"
-                className="text-[22px] sm:text-[26px] font-semibold text-[#EFE6D3] mb-3 tracking-tight"
-              >
+            <div className="bg-[#160D0A] rounded-[6px] border-l-[3px] border-l-[#721B2B] p-6 sm:p-8 shadow-lg border-y border-r border-[#390D18]/40">
+              <h2 className="text-[20px] sm:text-[24px] font-semibold text-[#E9DFCF] mb-3 tracking-tight">
                 Aviso de conteúdo
               </h2>
-              <p className="text-[16px] sm:text-[18px] leading-[1.65] text-[#B9A98D] font-serif">
-                Este livro trata de tráfico de pessoas, de tortura, de homicídio, de violência
-                psicológica e de manipulação, de violência sexual sugerida e nunca mostrada em cena,
-                e de uma crise em que a narradora se fere.
+              <p className="font-serif text-[16px] sm:text-[18px] leading-[1.65] text-[#B9A98D]">
+                Esta obra aborda tráfico de pessoas, tortura, homicídio, violência psicológica,
+                manipulação, violência sexual sugerida e automutilação.
               </p>
             </div>
           </div>
-
-          <SectionDivider />
         </section>
 
-        {/* SEÇÃO 6 — A SÉRIE (fundo alternado #140C08) */}
+        {/* ============ S10 — SÉRIE DINASTIA EM RISCO ============ */}
         <section
           aria-labelledby="serie-heading"
-          className="bg-[#140C08] py-16 sm:py-24 px-4 sm:px-6"
+          className="bg-[#160D0A] py-16 sm:py-24 px-4 sm:px-6 border-t border-[#390D18]/40"
         >
           <div className="max-w-[620px] mx-auto text-center sm:text-left">
-            <h2
-              id="serie-heading"
-              className="text-[32px] sm:text-[42px] leading-tight font-semibold text-gold-gradient mb-4 text-center sm:text-left"
-            >
-              Dinastia em Risco
-            </h2>
-            <p className="text-[17px] sm:text-[19px] leading-[1.6] text-[#B9A98D] font-serif mb-8 text-center sm:text-left">
-              Psicopata é um livro da série, fora das temporadas. Ordem de leitura:
-            </p>
+            <Reveal>
+              <h2 className="text-[32px] sm:text-[42px] leading-tight font-semibold text-gold-gradient mb-4 text-center sm:text-left">
+                Série Dinastia em Risco
+              </h2>
+              <p className="font-serif text-[17px] sm:text-[19px] leading-[1.6] text-[#B9A98D] mb-8 text-center sm:text-left">
+                Psicopata é um livro complementar da série: a história se passa entre Dinastia de
+                Sal e Dinastia de Papel. Ordem de leitura:
+              </p>
+            </Reveal>
 
-            {/* Lista vertical, só texto, sem links */}
-            <ol className="space-y-3 font-serif text-[18px] sm:text-[20px] text-[#EFE6D3] max-w-[420px] mx-auto sm:mx-0">
+            <ol className="space-y-3 font-serif text-[18px] sm:text-[20px] text-[#E9DFCF] max-w-[420px] mx-auto sm:mx-0">
               <li className="flex items-center space-x-3">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#B9A98D]/40" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#B58A43]/50" />
                 <span>Dinastia de Vidro</span>
               </li>
               <li className="flex items-center space-x-3">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#B9A98D]/40" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#B58A43]/50" />
                 <span>Dinastia de Espelhos</span>
               </li>
               <li className="flex items-center space-x-3">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#B9A98D]/40" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#B58A43]/50" />
                 <span>Dinastia de Porcelana</span>
               </li>
               <li className="flex items-center space-x-3">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#B9A98D]/40" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#B58A43]/50" />
                 <span>Dinastia de Seda</span>
               </li>
               <li className="flex items-center space-x-3">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#B9A98D]/40" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#B58A43]/50" />
                 <span>Dinastia de Sal</span>
               </li>
-              {/* Psicopata destacado em ouro com marcador dourado */}
-              <li className="flex items-center space-x-3 font-bold text-[#E6BC6E]">
-                <span className="text-[#E6BC6E] text-[18px]" aria-hidden="true">
+              <li className="flex items-center space-x-3 font-bold text-[#D9B66F]">
+                <span className="text-[#D9B66F] text-[18px]" aria-hidden="true">
                   ◆
                 </span>
                 <span className="text-gold-gradient font-semibold">Psicopata</span>
               </li>
               <li className="flex items-center space-x-3">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#B9A98D]/40" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#B58A43]/50" />
                 <span>Dinastia de Papel</span>
               </li>
             </ol>
 
             {/* Único link que não leva ao Psicopata e não dispara amazon_click */}
-            <div className="mt-10 pt-6 border-t border-[#23150e]/60 text-center sm:text-left">
+            <div className="mt-10 pt-6 border-t border-[#390D18]/50 text-center sm:text-left">
               <a
                 href={AMAZON_PRIMEIRO_URL}
                 target="_blank"
                 rel="noopener"
-                className="font-serif text-[16px] text-[#B9A98D] hover:text-[#EFE6D3] underline underline-offset-4 decoration-[#B9A98D]/40 hover:decoration-[#E6BC6E] transition-colors"
+                className="font-serif text-[16px] text-[#B9A98D] hover:text-[#E9DFCF] underline underline-offset-4 decoration-[#B58A43]/40 hover:decoration-[#D9B66F] transition-colors"
               >
                 Comece pelo primeiro: Dinastia de Vidro
               </a>
             </div>
           </div>
-
-          <SectionDivider />
         </section>
 
-        {/* SEÇÃO 7 — PERGUNTAS RÁPIDAS (fundo alternado #0B0705) */}
-        <section
-          aria-labelledby="perguntas-heading"
-          className="bg-[#0B0705] py-16 sm:py-24 px-4 sm:px-6"
-        >
-          <div className="max-w-[620px] mx-auto">
-            <h2
-              id="perguntas-heading"
-              className="text-[32px] sm:text-[42px] leading-tight font-semibold text-gold-gradient mb-10 text-center sm:text-left"
-            >
-              Perguntas rápidas
-            </h2>
-
-            {/* Perguntas nativas com details/summary sem JS */}
-            <div className="space-y-4">
-              <details className="group border-b border-[#E6BC6E]/20 pb-4">
-                <summary className="flex items-center justify-between cursor-pointer py-2 text-[20px] sm:text-[22px] font-semibold text-[#EFE6D3] hover:text-[#E6BC6E] transition-colors">
-                  <span>Preciso ler os outros livros antes?</span>
-                  <span
-                    aria-hidden="true"
-                    className="ml-4 text-[#E6BC6E] transition-transform duration-200 group-open:rotate-180 flex-shrink-0"
-                  >
-                    ▼
-                  </span>
-                </summary>
-                <p className="mt-3 text-[17px] sm:text-[18px] leading-[1.65] text-[#B9A98D] font-serif pr-6">
-                  Não é obrigatório. Psicopata se sustenta sozinho, mas é mais bem aproveitado por
-                  quem já conhece a série.
-                </p>
-              </details>
-
-              <details className="group border-b border-[#E6BC6E]/20 pb-4">
-                <summary className="flex items-center justify-between cursor-pointer py-2 text-[20px] sm:text-[22px] font-semibold text-[#EFE6D3] hover:text-[#E6BC6E] transition-colors">
-                  <span>Em que ponto da série ele se passa?</span>
-                  <span
-                    aria-hidden="true"
-                    className="ml-4 text-[#E6BC6E] transition-transform duration-200 group-open:rotate-180 flex-shrink-0"
-                  >
-                    ▼
-                  </span>
-                </summary>
-                <p className="mt-3 text-[17px] sm:text-[18px] leading-[1.65] text-[#B9A98D] font-serif pr-6">
-                  Entre Dinastia de Sal e Dinastia de Papel.
-                </p>
-              </details>
-
-              <details className="group border-b border-[#E6BC6E]/20 pb-4">
-                <summary className="flex items-center justify-between cursor-pointer py-2 text-[20px] sm:text-[22px] font-semibold text-[#EFE6D3] hover:text-[#E6BC6E] transition-colors">
-                  <span>O livro é pesado?</span>
-                  <span
-                    aria-hidden="true"
-                    className="ml-4 text-[#E6BC6E] transition-transform duration-200 group-open:rotate-180 flex-shrink-0"
-                  >
-                    ▼
-                  </span>
-                </summary>
-                <p className="mt-3 text-[17px] sm:text-[18px] leading-[1.65] text-[#B9A98D] font-serif pr-6">
-                  Trata de tráfico de pessoas, tortura e homicídio. A violência sexual é sugerida e
-                  nunca mostrada em cena. Veja o aviso de conteúdo acima.
-                </p>
-              </details>
-
-              <details className="group border-b border-[#E6BC6E]/20 pb-4">
-                <summary className="flex items-center justify-between cursor-pointer py-2 text-[20px] sm:text-[22px] font-semibold text-[#EFE6D3] hover:text-[#E6BC6E] transition-colors">
-                  <span>Como leio o ebook?</span>
-                  <span
-                    aria-hidden="true"
-                    className="ml-4 text-[#E6BC6E] transition-transform duration-200 group-open:rotate-180 flex-shrink-0"
-                  >
-                    ▼
-                  </span>
-                </summary>
-                <p className="mt-3 text-[17px] sm:text-[18px] leading-[1.65] text-[#B9A98D] font-serif pr-6">
-                  No aplicativo gratuito Kindle, no celular, no tablet ou no computador, ou em
-                  qualquer leitor Kindle.
-                </p>
-              </details>
-            </div>
-          </div>
-
-          <SectionDivider />
-        </section>
-
-        {/* SEÇÃO 8 — FECHAMENTO */}
-        <footer
-          aria-labelledby="fechamento-heading"
-          className="bg-[#0B0705] py-20 sm:py-28 px-4 sm:px-6 text-center"
-        >
-          <div className="max-w-[620px] mx-auto flex flex-col items-center">
-            <h2
-              id="fechamento-heading"
-              className="text-[48px] sm:text-[68px] leading-[1.05] font-bold text-gold-gradient tracking-tight mb-2"
-            >
-              Psicopata
-            </h2>
-            <p className="text-[22px] sm:text-[26px] text-[#EFE6D3] font-serif mb-1">
-              Mariana de Oliveira
-            </p>
-            <p className="text-[16px] sm:text-[18px] text-[#B9A98D] font-serif mb-8">
-              Um livro da série Dinastia em Risco.
-            </p>
-
-            {/* Observed closing button for mobile sticky bar trigger */}
-            <div ref={closingButtonRef} className="w-full sm:w-[340px] mb-12">
-              <AmazonButton className="w-full" />
-            </div>
-
-            {/* Rodapé de ficção */}
-            <p className="font-sans text-[12px] sm:text-[13px] leading-[1.6] text-[#B9A98D]/80 max-w-[480px]">
-              Esta é uma obra de ficção. As famílias, as empresas, o hotel e todas as pessoas do
-              livro foram inventados.
-            </p>
-          </div>
+        {/* Footer */}
+        <footer className="bg-[#090706] py-12 px-4 sm:px-6 text-center border-t border-[#390D18]/30">
+          <p className="font-sans text-[12px] sm:text-[13px] leading-[1.6] text-[#B9A98D]/80 max-w-[480px] mx-auto">
+            Esta é uma obra de ficção. As famílias, as empresas, o hotel e todas as pessoas do livro
+            foram inventados.
+          </p>
         </footer>
       </main>
 
-      {/* SEÇÃO 9 — BARRA FIXA MOBILE (≤ 640px) */}
-      {/* Controlada por IntersectionObserver com safe-area-inset-bottom */}
+      {/* MOBILE FIXED BOTTOM BAR (≤ 640px) */}
+      {/* Controlled by IntersectionObserver with safe-area-inset-bottom */}
       <aside
         aria-label="Ação de leitura na Amazon"
-        className={`sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#0B0705]/95 backdrop-blur-md border-t border-[#E6BC6E]/20 px-4 pt-3 pb-3 safe-area-bottom shadow-[0_-8px_20px_rgba(0,0,0,0.8)] transition-all duration-240 ease-out ${
+        className={`sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#090706]/95 backdrop-blur-md border-t border-[#D9B66F]/20 px-4 pt-3 pb-3 safe-area-bottom shadow-[0_-8px_20px_rgba(0,0,0,0.8)] transition-all duration-300 ease-out ${
           showMobileBar
             ? 'translate-y-0 opacity-100 pointer-events-auto'
             : 'translate-y-full opacity-0 pointer-events-none'
         }`}
       >
         <div className="max-w-[380px] mx-auto">
-          <AmazonButton className="w-full" />
+          <AmazonButton className="w-full">Ler na Amazon</AmazonButton>
         </div>
       </aside>
     </div>
