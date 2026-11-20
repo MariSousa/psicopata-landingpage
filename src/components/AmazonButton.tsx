@@ -1,5 +1,5 @@
 import React from 'react'
-import { trackAmazonClick } from '@/lib/tracking'
+import { trackAmazonClick, trackAmazonOutboundClick } from '@/lib/tracking'
 
 interface AmazonButtonProps {
   id?: string
@@ -17,7 +17,10 @@ export const AmazonButton: React.FC<AmazonButtonProps> = ({ id, className = '', 
       href={AMAZON_PSICOPATA_URL}
       target="_blank"
       rel="noopener"
-      onClick={trackAmazonClick}
+      onClick={() => {
+        trackAmazonClick()
+        trackAmazonOutboundClick()
+      }}
       className={`inline-flex items-center justify-center min-h-[56px] px-8 rounded-[6px] font-sans font-bold text-[#090706] text-[17px] tracking-wide uppercase bg-gold-gradient gold-glow gold-sheen transition-all duration-200 active:scale-[0.98] select-none text-center ${className}`}
     >
       {children ?? 'Ler na Amazon'}

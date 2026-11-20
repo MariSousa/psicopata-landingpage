@@ -114,6 +114,37 @@ export function trackContentsViewed(): void {
   }
 }
 
+// Track amazon_outbound_click once per real click on any link to Amazon.
+// Each click gets its own event_id; never called on page load, never prevents navigation.
+export function trackAmazonOutboundClick(): void {
+  try {
+    if (typeof window.oaiq !== 'function') {
+      return
+    }
+    let eventId: string
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      try {
+        eventId = crypto.randomUUID()
+      } catch (_) {
+        eventId = `outbound_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`
+      }
+    } else {
+      eventId = `outbound_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`
+    }
+    window.oaiq(
+      'measure',
+      'custom',
+      { type: 'custom' },
+      {
+        custom_event_name: 'amazon_outbound_click',
+        event_id: eventId,
+      },
+    )
+  } catch (err) {
+    console.warn('[pixel] amazon_outbound_click error:', err)
+  }
+}
+
 // Track amazon_click for every click on "Ler na Amazon" buttons without preventing navigation
 export function trackAmazonClick(): void {
   try {
