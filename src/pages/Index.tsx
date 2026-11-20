@@ -160,7 +160,7 @@ export default function Index() {
             </div>
           </div>
 
-          {/* Desktop & Tablet Layout (> 640px): text left, cover right */}
+          {/* Desktop & Tablet Layout (> 640px): text over full-bleed background */}
           <div className="hidden sm:grid sm:grid-cols-12 sm:gap-10 lg:gap-14 items-center py-6">
             {/* Image as full-bleed background on desktop */}
             <div
@@ -178,7 +178,7 @@ export default function Index() {
             />
 
             {/* Text left column */}
-            <div className="sm:col-span-7 flex flex-col items-start text-left">
+            <div className="sm:col-span-12 lg:col-span-10 flex flex-col items-start text-left">
               <p className="font-sans text-[13px] uppercase tracking-[0.24em] text-[#D9B66F] mb-2">
                 DINASTIA EM RISCO
               </p>
@@ -199,26 +199,9 @@ export default function Index() {
                 Em Chiang Rai, a verdade pode ser a jogada mais perigosa de todas.
               </p>
 
-              <div className="w-full sm:w-[320px]">
+              {/* Observed top button (desktop): keeps the mobile sticky bar trigger */}
+              <div ref={topButtonRef} className="w-full sm:w-[320px]">
                 <AmazonButton className="w-full">Ler na Amazon</AmazonButton>
-              </div>
-            </div>
-
-            {/* Cover right column (also observed by the mobile bar, hidden ≤sm) */}
-            <div className="sm:col-span-5 flex justify-center lg:justify-end">
-              <div ref={topButtonRef} className="relative group">
-                <div
-                  aria-hidden="true"
-                  className="absolute -inset-1 rounded-lg bg-gradient-to-tr from-[#B58A43]/25 to-[#721B2B]/15 blur-xl opacity-60"
-                />
-                <img
-                  src={capaPsicopata}
-                  alt="Capa do ebook Psicopata, de Mariana de Oliveira: cena noturna e quente vista de uma janela sobre o rio, com um templo ao entardecer, uma tigela de latão com flor de frangipani, pétalas com gotas de sangue, uma caixa entalhada com elefantes, fotografias e um mapa de Chiang Rai sobre madeira escura, com o título Psicopata em letras douradas ao centro."
-                  width={1080}
-                  height={1620}
-                  fetchPriority="high"
-                  className="relative max-h-[580px] w-auto object-contain rounded-md shadow-2xl drop-shadow-[0_20px_35px_rgba(0,0,0,0.9)] border border-[#D9B66F]/25"
-                />
               </div>
             </div>
           </div>
