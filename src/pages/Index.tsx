@@ -237,7 +237,7 @@ export default function Index() {
                   <h3 className="font-sans text-[20px] font-bold uppercase tracking-[0.14em] text-[#D9B66F] mb-3">
                     CARTER WESSOE
                   </h3>
-                  <p className="font-serif text-[17px] sm:text-[19px] leading-[1.65] text-[#E9DFCF]">
+                  <p className="font-serif text-[18px] sm:text-[19px] leading-[1.7] text-[#E9DFCF]">
                     Uma detetive que procura respostas, observa detalhes e sabe que nem toda verdade
                     é revelada espontaneamente.
                   </p>
@@ -280,7 +280,7 @@ export default function Index() {
                   <h3 className="font-sans text-[20px] font-bold uppercase tracking-[0.14em] text-[#721B2B] mb-3 [text-shadow:0_0_18px_rgba(114,27,43,0.9)]">
                     SIRIN WONGSAKUL
                   </h3>
-                  <p className="font-serif text-[17px] sm:text-[19px] leading-[1.65] text-[#E9DFCF]">
+                  <p className="font-serif text-[18px] sm:text-[19px] leading-[1.7] text-[#E9DFCF]">
                     Uma mulher cercada por poder e segredos, que conhece o valor de uma informação e
                     sabe que nem toda jogada precisa ser anunciada.
                   </p>
@@ -290,12 +290,19 @@ export default function Index() {
 
             <Reveal>
               <div className="mt-12 sm:mt-16 text-center max-w-[640px] mx-auto">
-                <p className="font-sans text-[18px] sm:text-[22px] font-bold uppercase tracking-[0.18em] text-[#D9B66F] mb-4">
+                <p className="font-sans text-[18px] sm:text-[22px] font-bold uppercase tracking-[0.18em] text-[#D9B66F] mb-8">
                   ELAS SE OBSERVAM. SE TESTAM. SE MANIPULAM.
                 </p>
-                <p className="font-serif text-[17px] sm:text-[20px] leading-[1.6] text-[#B9A98D]">
-                  E quanto mais se aproximam da verdade, mais difícil fica saber quem está
-                  conduzindo o jogo.
+                <p className="font-serif text-[24px] sm:text-[32px] leading-[1.3] font-semibold text-[#E9DFCF] mb-6">
+                  Duas mulheres inteligentes. Duas formas de exercer controle.
+                </p>
+                <p className="font-serif text-[19px] sm:text-[22px] leading-[1.7] text-[#E9DFCF] mb-5">
+                  Carter acredita que está conduzindo a investigação. Sirin sabe que cada resposta
+                  pode ser uma armadilha.
+                </p>
+                <p className="font-serif text-[18px] sm:text-[20px] leading-[1.7] text-[#B9A98D]">
+                  Entre perguntas calculadas, verdades incompletas e jogos de influência, descobrir
+                  quem manipula quem pode ser mais difícil do que solucionar o desaparecimento.
                 </p>
               </div>
             </Reveal>
@@ -380,7 +387,7 @@ export default function Index() {
                     <h3 className="font-sans text-[18px] font-bold uppercase tracking-[0.14em] text-[#D9B66F] mb-2">
                       INVESTIGAÇÃO
                     </h3>
-                    <p className="font-serif text-[16px] sm:text-[17px] leading-[1.65] text-[#B9A98D]">
+                    <p className="font-serif text-[18px] sm:text-[19px] leading-[1.7] text-[#B9A98D]">
                       Pistas, desaparecimentos e verdades escondidas sob versões cuidadosamente
                       construídas.
                     </p>
@@ -409,7 +416,7 @@ export default function Index() {
                     <h3 className="font-sans text-[18px] font-bold uppercase tracking-[0.14em] text-[#D9B66F] mb-2">
                       JOGOS PSICOLÓGICOS
                     </h3>
-                    <p className="font-serif text-[16px] sm:text-[17px] leading-[1.65] text-[#B9A98D]">
+                    <p className="font-serif text-[18px] sm:text-[19px] leading-[1.7] text-[#B9A98D]">
                       Duas perspectivas, duas narradoras e uma relação em que confiança e
                       manipulação se confundem.
                     </p>
@@ -448,7 +455,7 @@ export default function Index() {
                     <h3 className="font-sans text-[18px] font-bold uppercase tracking-[0.14em] text-[#D9B66F] mb-2">
                       SEGREDOS E PODER
                     </h3>
-                    <p className="font-serif text-[16px] sm:text-[17px] leading-[1.65] text-[#B9A98D]">
+                    <p className="font-serif text-[18px] sm:text-[19px] leading-[1.7] text-[#B9A98D]">
                       Uma trama de interesses, influência e escolhas cujas consequências vão muito
                       além do que parece.
                     </p>
@@ -569,13 +576,14 @@ export default function Index() {
                   PSICOPATA
                 </h2>
                 <div className="w-24 h-px gold-divider-line mb-8 mx-auto sm:mx-0" />
-                <dl className="space-y-4 font-serif text-[17px] sm:text-[19px] leading-[1.6]">
+                <dl className="space-y-5 font-serif text-[18px] sm:text-[19px] leading-[1.7]">
                   {[
                     ['Título', 'Psicopata'],
                     ['Autora', 'Mariana de Oliveira.'],
                     ['Série', 'Dinastia em Risco.'],
-                    ['Gênero', 'Thriller policial e psicológico.'],
+                    ['Gênero', 'Suspense policial · Thriller psicológico'],
                     ['Ambientação', 'Chiang Rai, Tailândia.'],
+                    ['Formato', 'Livro disponível na Amazon Kindle.'],
                     [
                       'Narrativa',
                       'Primeira pessoa, com capítulos narrados por Carter Wessoe e Sirin Wongsakul.',
@@ -630,8 +638,12 @@ export default function Index() {
                 Você conhece a investigação. Conhece as peças. Mas ainda não sabe quem está
                 realmente no controle.
               </p>
-              <p className="font-serif italic text-[18px] sm:text-[20px] text-[#D9B66F] mb-10">
+              <p className="font-serif italic text-[18px] sm:text-[20px] text-[#D9B66F] mb-6">
                 Descubra Psicopata.
+              </p>
+              <p className="font-serif text-[18px] sm:text-[20px] leading-[1.7] text-[#E9DFCF] mb-10">
+                Entre na investigação. Descubra os segredos. E tente descobrir quem está realmente
+                no controle.
               </p>
             </Reveal>
 
