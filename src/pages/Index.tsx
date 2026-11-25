@@ -29,7 +29,8 @@ function Reveal({ children, className = '' }: { children: React.ReactNode; class
 export default function Index() {
   const topButtonRef = useRef<HTMLDivElement>(null)
   const closingButtonRef = useRef<HTMLDivElement>(null)
-  const storySectionRef = useRef<HTMLElement>(null)
+  // Observed inner element of S5 (queens composition): small enough to be fully visible on phones
+  const queensRef = useRef<HTMLDivElement>(null)
 
   // Mobile fixed bar visibility state
   const [showMobileBar, setShowMobileBar] = useState(false)
@@ -38,10 +39,11 @@ export default function Index() {
     // 1. Trigger page_viewed (and server Conversions API) once per visit
     trackPageView()
 
-    // 2. Observer for the story/content section: trigger contents_viewed at 50% visibility
-    const storyEl = storySectionRef.current
+    // 2. Observer for the queens composition inside S5: trigger contents_viewed at 50% visibility.
+    // Observing the whole section never reaches 50% on small screens (it is taller than the viewport).
+    const queensEl = queensRef.current
     let storyObserver: IntersectionObserver | null = null
-    if (storyEl) {
+    if (queensEl) {
       storyObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
@@ -52,7 +54,7 @@ export default function Index() {
         },
         { threshold: 0.5 },
       )
-      storyObserver.observe(storyEl)
+      storyObserver.observe(queensEl)
     }
 
     // 3. Observers for Mobile Fixed Bottom Bar:
@@ -97,7 +99,7 @@ export default function Index() {
     }
 
     return () => {
-      if (storyObserver && storyEl) storyObserver.unobserve(storyEl)
+      if (storyObserver && queensEl) storyObserver.unobserve(queensEl)
       if (topObserver && topBtn) topObserver.unobserve(topBtn)
       if (closingObserver && closingBtn) closingObserver.unobserve(closingBtn)
     }
@@ -277,7 +279,7 @@ export default function Index() {
                     style={{ background: 'radial-gradient(circle, #721B2B 0%, transparent 70%)' }}
                   />
                   <QueenSilhouette className="w-16 h-16 text-[#721B2B] mb-4" />
-                  <h3 className="font-sans text-[20px] font-bold uppercase tracking-[0.14em] text-[#721B2B] mb-3 [text-shadow:0_0_18px_rgba(114,27,43,0.9)]">
+                  <h3 className="font-sans text-[20px] font-bold uppercase tracking-[0.14em] text-[#B43A50] mb-3 [text-shadow:0_0_18px_rgba(114,27,43,0.9)]">
                     SIRIN WONGSAKUL
                   </h3>
                   <p className="font-serif text-[18px] sm:text-[19px] leading-[1.7] text-[#E9DFCF]">
@@ -470,7 +472,6 @@ export default function Index() {
 
         {/* ============ S5 — CONHEÇA A HISTÓRIA (contents_viewed trigger) ============ */}
         <section
-          ref={storySectionRef}
           aria-labelledby="historia-heading"
           className="bg-[#090706] py-16 sm:py-24 px-4 sm:px-6"
         >
@@ -487,6 +488,7 @@ export default function Index() {
             {/* Two queens facing each other, thin gold line between them */}
             <Reveal>
               <div
+                ref={queensRef}
                 className="flex items-center justify-center gap-5 sm:gap-8 mb-10"
                 aria-hidden="true"
               >
@@ -635,8 +637,8 @@ export default function Index() {
                 O JOGO JÁ COMEÇOU.
               </h2>
               <p className="font-serif text-[19px] sm:text-[22px] leading-[1.6] text-[#E9DFCF] mb-2">
-                Você conhece a investigação. Conhece as peças. Mas ainda não sabe quem está
-                realmente no controle.
+                Você já conhece a investigação e as peças em jogo. Falta atravessar a última linha
+                de perguntas.
               </p>
               <p className="font-serif italic text-[18px] sm:text-[20px] text-[#D9B66F] mb-6">
                 Descubra Psicopata.
