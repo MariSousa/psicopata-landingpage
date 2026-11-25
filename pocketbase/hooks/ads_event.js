@@ -3,6 +3,7 @@
 routerAdd('POST', '/backend/v1/ads-event', (c) => {
   const secret = $os.getenv('OPENAI_CONVERSIONS_API_KEY')
   if (!secret) {
+    console.log('discard reason=missing_secret')
     return c.noContent(204)
   }
 
@@ -10,6 +11,7 @@ routerAdd('POST', '/backend/v1/ads-event', (c) => {
   try {
     body = c.requestInfo().body || {}
   } catch (_) {
+    console.log('discard reason=body_parse_error')
     return c.noContent(204)
   }
 
@@ -34,9 +36,16 @@ routerAdd('POST', '/backend/v1/ads-event', (c) => {
   const eventName = typeof body.event_name === 'string' ? body.event_name : ''
   const spec = ALLOWED_EVENTS[eventName]
 
-  if (!eventId || !spec) {
+  if (!eventId) {
+    console.log('discard reason=missing_event_id')
     return c.noContent(204)
   }
+  if (!spec) {
+    console.log(`discard reason=unknown_event_name name=${eventName || '(vazio)'}`)
+    return c.noContent(204)
+  }
+
+  console.log(`event accepted for forwarding event=${eventName}`)
 
   try {
     const payload = {
