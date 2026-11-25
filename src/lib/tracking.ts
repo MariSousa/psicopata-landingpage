@@ -44,6 +44,30 @@ export function getVisitId(): string {
   return newId
 }
 
+// Capture oppref from the URL (?oppref=...) or from the __oppref first-party
+// cookie when available. Returns the original raw value, never decoded,
+// modified or artificially generated; empty string when absent.
+export function getOppref(): string {
+  try {
+    const search = window.location.search
+    const match = search.match(/[?&]oppref=([^&]*)/)
+    if (match && match[1] !== '') {
+      return match[1]
+    }
+  } catch {
+    /* intentionally ignored */
+  }
+  try {
+    const cookieMatch = document.cookie.match(/(?:^|;\s*)__oppref=([^;]*)/)
+    if (cookieMatch && cookieMatch[1] !== '') {
+      return cookieMatch[1]
+    }
+  } catch {
+    /* intentionally ignored */
+  }
+  return ''
+}
+
 // Track page_viewed once per visit
 export function trackPageView(): void {
   try {
@@ -75,16 +99,22 @@ export function trackPageView(): void {
   // 2. Fire-and-forget server Conversions API call
   try {
     const backendBase = import.meta.env.VITE_POCKETBASE_URL || ''
+    const oppref = getOppref()
+    const payload: Record<string, string> = {
+      event_id: visitId,
+      event_name: 'page_viewed',
+      source_url: window.location.href,
+    }
+    if (oppref) {
+      payload.oppref = oppref
+    }
     const endpoint = `${backendBase}/backend/v1/ads-event`
     fetch(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({
-        event_id: visitId,
-        source_url: window.location.href,
-      }),
+      body: JSON.stringify(payload),
     }).catch(() => {
       // Fire-and-forget, never breaks the user flow
     })
@@ -116,32 +146,62 @@ export function trackContentsViewed(): void {
 
 // Track amazon_outbound_click once per real click on any link to Amazon.
 // Each click gets its own event_id; never called on page load, never prevents navigation.
+// The SAME event_id is sent to the Pixel and to the Conversions API (server),
+// so OpenAI can deduplicate the two channels. The event fires even without oppref.
 export function trackAmazonOutboundClick(): void {
-  try {
-    if (typeof window.oaiq !== 'function') {
-      return
-    }
-    let eventId: string
-    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-      try {
-        eventId = crypto.randomUUID()
-      } catch (_) {
-        eventId = `outbound_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`
-      }
-    } else {
+  let eventId: string
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    try {
+      eventId = crypto.randomUUID()
+    } catch (_) {
       eventId = `outbound_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`
     }
-    window.oaiq(
-      'measure',
-      'custom',
-      { type: 'custom' },
-      {
-        custom_event_name: 'amazon_outbound_click',
-        event_id: eventId,
-      },
-    )
+  } else {
+    eventId = `outbound_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`
+  }
+
+  // 1. Pixel event
+  try {
+    if (typeof window.oaiq === 'function') {
+      window.oaiq(
+        'measure',
+        'custom',
+        { type: 'custom' },
+        {
+          custom_event_name: 'amazon_outbound_click',
+          event_id: eventId,
+        },
+      )
+    }
   } catch (err) {
     console.warn('[pixel] amazon_outbound_click error:', err)
+  }
+
+  // 2. Fire-and-forget server Conversions API call, with the same event_id.
+  // Sent regardless of oppref: its absence never discards the event.
+  try {
+    const backendBase = import.meta.env.VITE_POCKETBASE_URL || ''
+    const oppref = getOppref()
+    const payload: Record<string, string> = {
+      event_id: eventId,
+      event_name: 'amazon_outbound_click',
+      source_url: window.location.href,
+    }
+    if (oppref) {
+      payload.oppref = oppref
+    }
+    const endpoint = `${backendBase}/backend/v1/ads-event`
+    fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    }).catch(() => {
+      // Fire-and-forget, never breaks navigation to Amazon
+    })
+  } catch (_) {
+    // Silent catch
   }
 }
 
