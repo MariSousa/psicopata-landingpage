@@ -44,9 +44,45 @@ export function getVisitId(): string {
   return newId
 }
 
+// First-party cookie that keeps oppref across visits and redirects.
+const OPPREF_COOKIE = '__oppref'
+const OPPREF_COOKIE_MAX_AGE = 30 * 24 * 60 * 60 // 30 days, in seconds
+
+// Stores the oppref received in the URL. Only non-empty values are written,
+// so an empty or missing parameter never overwrites an existing cookie.
+function persistOpprefCookie(value: string): void {
+  try {
+    document.cookie =
+      `${OPPREF_COOKIE}=${encodeURIComponent(value)}; ` +
+      `Max-Age=${OPPREF_COOKIE_MAX_AGE}; Path=/; Secure; SameSite=Lax`
+  } catch {
+    /* intentionally ignored */
+  }
+}
+
+// Decodes a cookie value; falls back to the raw value when it cannot be decoded.
+function decodeOpprefCookie(raw: string): string {
+  try {
+    return decodeURIComponent(raw)
+  } catch {
+    return raw
+  }
+}
+
+// Saves the oppref from the current URL on every page load (module load),
+// independent of the once-per-session event guards.
+try {
+  const urlMatch = window.location.search.match(/[?&]oppref=([^&]*)/)
+  if (urlMatch && urlMatch[1] !== '') {
+    persistOpprefCookie(urlMatch[1])
+  }
+} catch {
+  /* intentionally ignored */
+}
+
 // Capture oppref from the URL (?oppref=...) or from the __oppref first-party
-// cookie when available. Returns the original raw value, never decoded,
-// modified or artificially generated; empty string when absent.
+// cookie when available. The URL value is returned as-is (never decoded);
+// the cookie value is decoded on read. Empty string when absent; never blocks an event.
 export function getOppref(): string {
   try {
     const search = window.location.search
@@ -60,7 +96,10 @@ export function getOppref(): string {
   try {
     const cookieMatch = document.cookie.match(/(?:^|;\s*)__oppref=([^;]*)/)
     if (cookieMatch && cookieMatch[1] !== '') {
-      return cookieMatch[1]
+      const decoded = decodeOpprefCookie(cookieMatch[1])
+      if (decoded !== '') {
+        return decoded
+      }
     }
   } catch {
     /* intentionally ignored */
