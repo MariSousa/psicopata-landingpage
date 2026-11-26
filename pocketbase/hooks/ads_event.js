@@ -110,5 +110,34 @@ routerAdd('POST', '/backend/v1/ads-event', (c) => {
     console.error(`openai conversions api transport failure (aceita=não): ${msg}`)
   }
 
+  // Persistence runs AFTER forwarding and never interrupts it: any failure is logged
+  // generically (no event_id, oppref, URL or keys) and the caller still gets 204.
+  try {
+    // Only the path is stored: no host, no query string, no hash (no UTM/fbclid/gclid/PII).
+    const pathOnly =
+      (sourceUrl || '')
+        .split('#')[0]
+        .split('?')[0]
+        .replace(/^[a-z][a-z0-9+.-]*:\/\/[^/]*/i, '')
+        .slice(0, 500) || '/'
+
+    const collection = $app.findCollectionByNameOrId('ads_events')
+    const record = new Record(collection)
+    record.set('event_id', eventId.slice(0, 300))
+    record.set('event_name', eventName)
+    record.set('oppref', oppref ? oppref.slice(0, 300) : '')
+    record.set('source_url', pathOnly)
+    $app.save(record)
+  } catch (err) {
+    const msg = err && err.message ? String(err.message) : ''
+    if (msg.indexOf('UNIQUE') !== -1) {
+      console.log(`ads_events duplicate ignored event=${eventName}`)
+    } else {
+      console.error(
+        `ads_events persistence failure event=${eventName} (aceita=sim, envio à OpenAI não afetado)`,
+      )
+    }
+  }
+
   return c.noContent(204)
 })
