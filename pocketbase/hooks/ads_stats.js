@@ -56,7 +56,7 @@ routerAdd('GET', '/backend/v1/ads-stats', (c) => {
   // Records never exist in the future, so an open-ended upper bound is correct here.
   let filter = "id != ''"
   if (minCreatedMs !== null) {
-    const minIso = new Date(minCreatedMs).toISOString()
+    const minIso = new Date(minCreatedMs).toISOString().replace('T', ' ')
     filter = `created >= "${minIso}"`
   }
 
