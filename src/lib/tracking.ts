@@ -204,23 +204,3 @@ export function trackAmazonOutboundClick(): void {
     // Silent catch
   }
 }
-
-// Track amazon_click for every click on "Ler na Amazon" buttons without preventing navigation
-export function trackAmazonClick(): void {
-  try {
-    const uniqueId = `${Date.now()}_${Math.random().toString(36).slice(2, 9)}`
-    if (typeof window.oaiq === 'function') {
-      window.oaiq(
-        'measure',
-        'custom',
-        { type: 'custom' },
-        {
-          custom_event_name: 'amazon_click',
-          event_id: `amazon_click_${uniqueId}`,
-        },
-      )
-    }
-  } catch (err) {
-    console.warn('[pixel] amazon_click error:', err)
-  }
-}
