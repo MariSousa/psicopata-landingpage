@@ -1,12 +1,68 @@
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { fetchAdsStats, type AdsStats } from '@/services/adsStats'
+import {
+  fetchAdsStats,
+  PERIOD_OPTIONS,
+  type AdsStats,
+  type AdsStatsPeriod,
+} from '@/services/adsStats'
 import pb from '@/lib/pocketbase/client'
+import { cn } from '@/lib/utils'
 
 const EVENT_LABELS: Record<string, string> = {
   page_viewed: 'Visualizações de página',
   contents_viewed: 'Conteúdo visualizado',
   amazon_outbound_click: 'Cliques na Amazon',
+}
+
+const PERIOD_LABELS: Record<AdsStatsPeriod, string> = {
+  today: 'Hoje',
+  '7d': 'Últimos 7 dias',
+  '30d': 'Últimos 30 dias',
+  all: 'Todo o período',
+}
+
+// Fuso America/Sao_Paulo: UTC-3, sem horário de verão.
+const BRT_OFFSET_MS = -3 * 60 * 60 * 1000
+
+const BRT_DAY = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: 'America/Sao_Paulo',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+})
+
+const BRT_DAY_TIME = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: 'America/Sao_Paulo',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+// PocketBase devolve "2026-01-01 12:00:00.000Z" (espaço, sem T).
+function toMs(dateStr: string): number {
+  return Date.parse(dateStr.replace(' ', 'T'))
+}
+
+/** Dia (YYYY-MM-DD) em America/Sao_Paulo correspondente ao timestamp. */
+function brtDay(dateStr: string): string {
+  return new Date(toMs(dateStr) + BRT_OFFSET_MS).toISOString().slice(0, 10)
+}
+
+/** "31/12/2025" — dia do registro em America/Sao_Paulo. */
+function formatDay(dateStr: string): string {
+  const ms = toMs(dateStr)
+  if (!Number.isFinite(ms)) return dateStr
+  return BRT_DAY.format(new Date(ms + BRT_OFFSET_MS))
+}
+
+/** "31/12/2025 22:15" — data e hora em America/Sao_Paulo. */
+function formatDateTime(dateStr: string): string {
+  const ms = toMs(dateStr)
+  if (!Number.isFinite(ms)) return dateStr
+  return BRT_DAY_TIME.format(new Date(ms))
 }
 
 function formatPercent(value: number | null): string {
@@ -18,12 +74,13 @@ export default function AdminDashboard({ onLogout }: { onLogout: () => void }) {
   const [stats, setStats] = useState<AdsStats | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
+  const [period, setPeriod] = useState<AdsStatsPeriod>('all')
 
-  async function load() {
+  async function load(currentPeriod: AdsStatsPeriod) {
     setLoading(true)
     setError('')
     try {
-      setStats(await fetchAdsStats())
+      setStats(await fetchAdsStats(currentPeriod))
     } catch (err) {
       const status = (err as { status?: number })?.status
       if (status === 401 || status === 403) {
@@ -38,9 +95,14 @@ export default function AdminDashboard({ onLogout }: { onLogout: () => void }) {
   }
 
   useEffect(() => {
-    void load()
+    void load('all')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  function handlePeriodChange(next: AdsStatsPeriod) {
+    setPeriod(next)
+    void load(next)
+  }
 
   function handleLogout() {
     pb.authStore.clear()
@@ -49,10 +111,10 @@ export default function AdminDashboard({ onLogout }: { onLogout: () => void }) {
 
   return (
     <div className="mx-auto w-full max-w-4xl p-6 flex flex-col gap-8">
-      <header className="flex items-center justify-between gap-4">
+      <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">Painel administrativo</h1>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={() => void load()} disabled={loading}>
+          <Button variant="outline" onClick={() => void load(period)} disabled={loading}>
             Atualizar
           </Button>
           <Button variant="ghost" onClick={handleLogout}>
@@ -70,10 +132,38 @@ export default function AdminDashboard({ onLogout }: { onLogout: () => void }) {
 
       {stats && (
         <>
+          <section aria-labelledby="periodo" className="flex flex-col gap-3">
+            <h2 id="periodo" className="text-lg font-semibold">
+              Período
+            </h2>
+            <div role="group" aria-label="Selecionar período" className="flex flex-wrap gap-2">
+              {PERIOD_OPTIONS.map((opt) => (
+                <Button
+                  key={opt.value}
+                  variant={period === opt.value ? 'default' : 'outline'}
+                  size="sm"
+                  aria-pressed={period === opt.value}
+                  onClick={() => handlePeriodChange(opt.value)}
+                >
+                  {opt.label}
+                </Button>
+              ))}
+            </div>
+            {stats.truncated && (
+              <p
+                role="alert"
+                className="rounded-md border border-amber-600/40 bg-amber-500/10 px-4 py-2 text-sm text-amber-700 dark:text-amber-400"
+              >
+                Os indicadores consideram apenas os 5.000 registros mais recentes.
+              </p>
+            )}
+          </section>
+
           <section aria-labelledby="totais" className="flex flex-col gap-3">
             <h2 id="totais" className="text-lg font-semibold">
               Totais
             </h2>
+            <p className="text-sm text-muted-foreground">Exibindo: {PERIOD_LABELS[stats.period]}</p>
             <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
               {Object.keys(EVENT_LABELS).map((key) => (
                 <div key={key} className="rounded-md border p-4">
@@ -84,12 +174,15 @@ export default function AdminDashboard({ onLogout }: { onLogout: () => void }) {
                 </div>
               ))}
               <div className="rounded-md border p-4">
-                <dt className="text-sm text-muted-foreground">Taxa de clique</dt>
-                <dd className="text-2xl font-semibold">{formatPercent(stats.clickRate)}</dd>
+                <dt className="text-sm text-muted-foreground">Taxa de saída para Amazon</dt>
+                <dd className="text-2xl font-semibold">{formatPercent(stats.exitRate)}</dd>
               </div>
             </dl>
             <p className="text-sm text-muted-foreground">
-              Conteúdo visualizado é medido apenas pelo Pixel; por isso pode aparecer zerado aqui.
+              Cliques na Amazon ÷ visualizações de página do mesmo período.
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Essa métrica representa cliques no link da Amazon, não compras confirmadas.
             </p>
           </section>
 
@@ -97,9 +190,30 @@ export default function AdminDashboard({ onLogout }: { onLogout: () => void }) {
             <h2 id="oppref" className="text-lg font-semibold">
               Atribuição (oppref)
             </h2>
-            <p>
-              Com oppref: {stats.oppref.with} · Sem oppref: {stats.oppref.without}
-            </p>
+            <dl className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="rounded-md border p-4">
+                <dt className="text-sm text-muted-foreground">Visualizações com oppref</dt>
+                <dd className="text-2xl font-semibold">{stats.opprefByEvent.page_viewed.with}</dd>
+              </div>
+              <div className="rounded-md border p-4">
+                <dt className="text-sm text-muted-foreground">Visualizações sem oppref</dt>
+                <dd className="text-2xl font-semibold">
+                  {stats.opprefByEvent.page_viewed.without}
+                </dd>
+              </div>
+              <div className="rounded-md border p-4">
+                <dt className="text-sm text-muted-foreground">Cliques na Amazon com oppref</dt>
+                <dd className="text-2xl font-semibold">
+                  {stats.opprefByEvent.amazon_outbound_click.with}
+                </dd>
+              </div>
+              <div className="rounded-md border p-4">
+                <dt className="text-sm text-muted-foreground">Cliques na Amazon sem oppref</dt>
+                <dd className="text-2xl font-semibold">
+                  {stats.opprefByEvent.amazon_outbound_click.without}
+                </dd>
+              </div>
+            </dl>
           </section>
 
           <section aria-labelledby="dias" className="flex flex-col gap-3">
@@ -111,7 +225,9 @@ export default function AdminDashboard({ onLogout }: { onLogout: () => void }) {
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <caption className="sr-only">Eventos por dia</caption>
+                  <caption className="sr-only">
+                    Eventos por dia (fuso America/Sao_Paulo), {PERIOD_LABELS[stats.period]}
+                  </caption>
                   <thead>
                     <tr className="border-b text-left">
                       <th scope="col" className="py-2 pr-4">
@@ -132,7 +248,7 @@ export default function AdminDashboard({ onLogout }: { onLogout: () => void }) {
                     {stats.byDay.map((d) => (
                       <tr key={d.day} className="border-b">
                         <th scope="row" className="py-2 pr-4 text-left font-normal">
-                          {d.day}
+                          {formatDay(`${d.day} 12:00:00.000Z`)}
                         </th>
                         <td className="py-2 pr-4">{d.page_viewed}</td>
                         <td className="py-2 pr-4">{d.contents_viewed}</td>
@@ -174,7 +290,7 @@ export default function AdminDashboard({ onLogout }: { onLogout: () => void }) {
                   <tbody>
                     {stats.recent.map((r, i) => (
                       <tr key={`${r.created}-${i}`} className="border-b">
-                        <td className="py-2 pr-4">{r.created}</td>
+                        <td className="py-2 pr-4">{formatDateTime(r.created)}</td>
                         <td className="py-2 pr-4">{EVENT_LABELS[r.event_name] ?? r.event_name}</td>
                         <td className="py-2 pr-4">{r.oppref || '—'}</td>
                         <td className="py-2 pr-4">{r.source_path}</td>
