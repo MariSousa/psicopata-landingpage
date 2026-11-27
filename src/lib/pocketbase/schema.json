@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-26T21:16:54.842Z",
+  "generatedAt": "2026-11-27T11:04:41.827Z",
   "collections": [
     {
       "name": "users",
@@ -109,6 +109,93 @@
       "indexes": [
         "CREATE UNIQUE INDEX idx_ads_events_event_id ON ads_events (event_id)",
         "CREATE INDEX idx_ads_events_created ON ads_events (created)"
+      ]
+    },
+    {
+      "name": "behavior_events",
+      "type": "base",
+      "apiRules": {
+        "list": null,
+        "view": null,
+        "create": null,
+        "update": null,
+        "delete": null
+      },
+      "fields": [
+        {
+          "name": "event_id",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "session_id",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "event_name",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "element_id",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "element_label",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "scroll_depth",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "oppref",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "page_path",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "event_timestamp",
+          "type": "date",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "details",
+          "type": "json",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX idx_behavior_events_event_id ON behavior_events (event_id)",
+        "CREATE INDEX idx_behavior_events_session ON behavior_events (session_id, event_timestamp)",
+        "CREATE INDEX idx_behavior_events_name ON behavior_events (event_name)",
+        "CREATE INDEX idx_behavior_events_timestamp ON behavior_events (event_timestamp)",
+        "CREATE INDEX idx_behavior_events_oppref ON behavior_events (oppref)"
       ]
     }
   ]
