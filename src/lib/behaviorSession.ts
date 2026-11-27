@@ -4,9 +4,21 @@
 
 export const INACTIVITY_MS = 30 * 60 * 1000 // 30 minutos encerra a sessão
 
+// Threshold único e documentado para exposição visual (seções e botões):
+// considera "vista" quando 35% do elemento entra na viewport. Exposição
+// visual, não leitura — usado por section_viewed, button_viewed e duração.
+export const VISIBILITY_THRESHOLD = 0.35
+
 const SESSION_KEY = 'psicopata_behavior_session'
 const ACTIVITY_KEY = 'psicopata_behavior_activity'
 const MARKS_KEY_PREFIX = 'psicopata_behavior_marks_'
+const TEST_FLAG_KEY_PREFIX = 'psicopata_behavior_test_'
+
+// Parâmetro de URL controlado que marca a sessão inteira como homologação
+// (?behavior_test=1). Persistido em sessionStorage junto com a sessão; TODOS os
+// eventos dela levam is_test=true. Sessão SEM oppref NUNCA é teste: a marca só
+// vem deste parâmetro explícito, nunca da ausência de dados de anúncio.
+const TEST_PARAM = 'behavior_test'
 
 export interface BehaviorState {
   sessionId: string
@@ -21,6 +33,20 @@ export interface BehaviorState {
   lastSection: string
   lastButton: string
   lastClickedButton: string
+  // Sessão de homologação (?behavior_test=1) — vai como is_test em todo evento.
+  isTest: boolean
+  // Contexto de rolagem (behaviorScroll.ts): direção atual, último ponto de
+  // referência, 100% já alcançado, retornos contados.
+  currentScrollDirection: 'down' | 'up' | null
+  scrollRefDepthPx: number
+  reachedBottom: boolean
+  bottomReachedAtMs: number | null
+  returnCount: number
+  returnStartedAtMs: number | null
+  // Contexto de exposição (behaviorExposure.ts): seção/botão atualmente em vista
+  // e mapa de revisitas para o contexto do clique.
+  currentSection: string
+  sectionVisitCounts: Record<string, number>
   // Ciclo de vida (evita reanexar listeners em remount/HMR)
   initialized: boolean
   listenersAttached: boolean
@@ -109,6 +135,47 @@ export function getOpprefValue(): string {
   return ''
 }
 
+// Marca de homologação: lida do parâmetro ?behavior_test=1 na URL corrente.
+function readTestParam(): boolean {
+  try {
+    return window.location.search.includes(`${TEST_PARAM}=1`)
+  } catch (_) {
+    return false
+  }
+}
+
+// is_test persistido por sessão (sessionStorage): recarregar a página com o
+// mesmo session_id mantém a marca; nova sessão (nova aba/expiração) não herda.
+function readStoredTestFlag(sessionId: string): boolean {
+  try {
+    return window.sessionStorage.getItem(TEST_FLAG_KEY_PREFIX + sessionId) === '1'
+  } catch (_) {
+    return false
+  }
+}
+
+function writeStoredTestFlag(sessionId: string, isTest: boolean): void {
+  try {
+    if (isTest) {
+      window.sessionStorage.setItem(TEST_FLAG_KEY_PREFIX + sessionId, '1')
+    } else {
+      window.sessionStorage.removeItem(TEST_FLAG_KEY_PREFIX + sessionId)
+    }
+  } catch {
+    /* melhor esforço */
+  }
+}
+
+// A marca da sessão é definida UMA vez, na criação da sessão: ?behavior_test=1
+// em qualquer carga da sessão marca toda ela (recarga incluída via sessionStorage).
+function resolveTestFlag(sessionId: string): boolean {
+  const byParam = readTestParam()
+  const stored = readStoredTestFlag(sessionId)
+  const isTest = byParam || stored
+  writeStoredTestFlag(sessionId, isTest)
+  return isTest
+}
+
 function freshState(sessionId: string, now: number): BehaviorState {
   return {
     sessionId,
@@ -122,6 +189,15 @@ function freshState(sessionId: string, now: number): BehaviorState {
     lastSection: '',
     lastButton: '',
     lastClickedButton: '',
+    isTest: false,
+    currentScrollDirection: null,
+    scrollRefDepthPx: 0,
+    reachedBottom: false,
+    bottomReachedAtMs: null,
+    returnCount: 0,
+    returnStartedAtMs: null,
+    currentSection: '',
+    sectionVisitCounts: {},
     initialized: false,
     listenersAttached: false,
     inactivityTimer: null,
@@ -143,14 +219,17 @@ export function ensureSession(): BehaviorState {
     if (stored && now - stored.activityMs < INACTIVITY_MS) {
       state = freshState(stored.sessionId, now)
       state.entryMs = now
+      state.isTest = resolveTestFlag(stored.sessionId)
       restoreSessionMarks()
       return state
     }
   }
 
   // Sessão expirada por inatividade ou primeira carga: nova sessão.
-  state = freshState(newSessionId(), now)
-  writeStoredSession(state.sessionId, now)
+  const sessionId = newSessionId()
+  state = freshState(sessionId, now)
+  state.isTest = resolveTestFlag(sessionId)
+  writeStoredSession(sessionId, now)
   return state
 }
 
@@ -168,6 +247,9 @@ function restoreSessionMarks(): void {
       buttons?: unknown[]
       entryMs?: unknown
       maxScrollDepth?: unknown
+      reachedBottom?: unknown
+      returnCount?: unknown
+      sectionVisitCounts?: unknown
     } | null
     if (!parsed) return
     state.scrollMarks = new Set(
@@ -191,6 +273,19 @@ function restoreSessionMarks(): void {
     if (typeof parsed.maxScrollDepth === 'number' && isFinite(parsed.maxScrollDepth)) {
       state.maxScrollDepth = parsed.maxScrollDepth
     }
+    if (parsed.reachedBottom === true) {
+      state.reachedBottom = true
+    }
+    if (typeof parsed.returnCount === 'number' && isFinite(parsed.returnCount)) {
+      state.returnCount = parsed.returnCount
+    }
+    if (parsed.sectionVisitCounts && typeof parsed.sectionVisitCounts === 'object') {
+      const counts: Record<string, number> = {}
+      for (const [k, v] of Object.entries(parsed.sectionVisitCounts)) {
+        if (typeof v === 'number' && isFinite(v)) counts[k] = v
+      }
+      state.sectionVisitCounts = counts
+    }
   } catch (_) {
     /* dedup é melhor esforço */
   }
@@ -207,6 +302,9 @@ export function persistSessionMarks(): void {
         buttons: [...state.buttons],
         entryMs: state.entryMs,
         maxScrollDepth: state.maxScrollDepth,
+        reachedBottom: state.reachedBottom,
+        returnCount: state.returnCount,
+        sectionVisitCounts: state.sectionVisitCounts,
       }),
     )
   } catch {

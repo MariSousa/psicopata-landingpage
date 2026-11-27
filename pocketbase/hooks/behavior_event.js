@@ -33,6 +33,11 @@ routerAdd('POST', '/backend/v1/behavior-event', (c) => {
     'button_viewed',
     'button_clicked',
     'page_exit',
+    // Etapa 2 — exposição, direção da rolagem, retorno e revisitas:
+    'scroll_direction_change',
+    'scroll_return_after_bottom',
+    'section_revisited',
+    'exposure_update',
   ]
 
   const eventId = str(body.event_id)
@@ -81,9 +86,28 @@ routerAdd('POST', '/backend/v1/behavior-event', (c) => {
     return fail('scroll_depth', 'obrigatorio_para_evento_scroll_depth')
   }
 
+  // ---- visible_duration_ms: número >= 0 (ms acumulados de exposição visual) ----
+  let visibleDurationMs = null
+  if (body.visible_duration_ms !== undefined && body.visible_duration_ms !== null) {
+    if (typeof body.visible_duration_ms !== 'number' || !isFinite(body.visible_duration_ms)) {
+      return fail('visible_duration_ms', 'deve_ser_numero')
+    }
+    if (body.visible_duration_ms < 0) {
+      return fail('visible_duration_ms', 'deve_ser_maior_ou_igual_a_zero')
+    }
+    visibleDurationMs = Math.round(body.visible_duration_ms)
+  }
+  if (eventName === 'exposure_update' && visibleDurationMs === null) {
+    return fail('visible_duration_ms', 'obrigatorio_para_evento_exposure_update')
+  }
+
   // ---- oppref: opaco, passado como está (nunca decodificado), igual ao ads_event ----
   let oppref = typeof body.oppref === 'string' && body.oppref.trim() !== '' ? body.oppref : ''
   if (oppref.length > 300) return fail('oppref', 'maximo_300_caracteres')
+
+  // ---- is_test: bool; o FRONTEND decide (parâmetro de URL controlado).
+  // Nunca derivado da ausência de oppref: sessão sem oppref NÃO é teste.
+  const isTest = body.is_test === true
 
   // ---- event_timestamp: obrigatório e parseável ----
   let tsMs = null
@@ -128,7 +152,9 @@ routerAdd('POST', '/backend/v1/behavior-event', (c) => {
     if (elementId) record.set('element_id', elementId)
     if (elementLabel) record.set('element_label', elementLabel)
     if (scrollDepth !== null) record.set('scroll_depth', scrollDepth)
+    if (visibleDurationMs !== null) record.set('visible_duration_ms', visibleDurationMs)
     if (oppref) record.set('oppref', oppref)
+    if (isTest) record.set('is_test', true)
     record.set('page_path', pagePath)
     record.set('event_timestamp', eventTimestamp)
     if (detailsJson) record.set('details', detailsJson)

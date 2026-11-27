@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-27T11:20:01.114Z",
+  "generatedAt": "2026-11-27T12:05:26.405Z",
   "collections": [
     {
       "name": "users",
@@ -188,6 +188,18 @@
           "required": false,
           "system": false,
           "autodateTriggers": ["onCreate"]
+        },
+        {
+          "name": "visible_duration_ms",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "is_test",
+          "type": "bool",
+          "required": false,
+          "system": false
         }
       ],
       "indexes": [
@@ -195,7 +207,8 @@
         "CREATE INDEX idx_behavior_events_session ON behavior_events (session_id, event_timestamp)",
         "CREATE INDEX idx_behavior_events_name ON behavior_events (event_name)",
         "CREATE INDEX idx_behavior_events_timestamp ON behavior_events (event_timestamp)",
-        "CREATE INDEX idx_behavior_events_oppref ON behavior_events (oppref)"
+        "CREATE INDEX idx_behavior_events_oppref ON behavior_events (oppref)",
+        "CREATE INDEX `idx_behavior_events_is_test` ON `behavior_events` (is_test)"
       ]
     }
   ]

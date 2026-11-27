@@ -10,14 +10,21 @@
 //
 // Regras:
 //  - session_id: crypto.randomUUID() em sessionStorage (behaviorSession.ts);
-//    nova sessão após 30 min de inatividade.
+//    nova sessão após 30 min de inatividade; is_test=true em todo evento da
+//    sessão marcada com ?behavior_test=1 (behaviorSession.ts).
 //  - scroll_depth: marcos 25/50/75/100, no máximo uma vez cada por sessão;
 //    altura real do documento + viewport; resize não reenvia marco já enviado.
 //  - section_viewed / button_viewed: primeira exposição por sessão via
-//    IntersectionObserver (threshold único e documentado: 0.35).
+//    IntersectionObserver (threshold único e documentado: 0.35, em
+//    behaviorSession.ts).
+//  - exposure_update / section_revisited: behaviorExposure.ts (duração de
+//    exposição visual com pausa em aba oculta; revisitas).
+//  - scroll_direction_change / scroll_return_after_bottom: behaviorScroll.ts
+//    (deadband de 80 px; nada contínuo).
 //  - button_clicked: interno apenas; o evento publicitário amazon_outbound_click
 //    continua disparando pelo onClick original do AmazonButton; navegação nunca
-//    bloqueada ou atrasada (nenhum await, envio fire-and-forget).
+//    bloqueada ou atrasada (nenhum await, envio fire-and-forget); o registro
+//    comportamental é ENRIQUECIDO com contexto (item 5) que NUNCA vai à OpenAI.
 //  - page_exit: pagehide + visibilitychange; navigator.sendBeacon com fallback
 //    fetch keepalive; melhor esforço — falha nunca interrompe o visitante.
 
@@ -30,7 +37,17 @@ import {
   backendBase,
   getOpprefValue,
   newEventId,
+  VISIBILITY_THRESHOLD,
 } from '@/lib/behaviorSession'
+import {
+  collectPendingExposureBeacons,
+  getClickExposureSnapshot,
+  pauseAllExposure,
+  resumeAllExposure,
+  trackExposureButton,
+  trackExposureSection,
+} from '@/lib/behaviorExposure'
+import { getClickScrollContext, handleScrollPosition } from '@/lib/behaviorScroll'
 
 // ---------------------------------------------------------------------------
 // Constantes
@@ -39,11 +56,6 @@ import {
 const ENDPOINT_PATH = '/backend/v1/behavior-event'
 
 const SCROLL_MARKS = [25, 50, 75, 100] as const
-
-// Threshold único e documentado para exposição visual (seções e botões):
-// considera "vista" quando 35% do elemento entra na viewport. Exposição
-// visual, não leitura — preserva event_timestamp para sequência/duração.
-const VISIBILITY_THRESHOLD = 0.35
 
 interface ButtonMeta {
   buttonId: string
@@ -58,28 +70,64 @@ let sectionObserver: IntersectionObserver | null = null
 // Envio (não bloqueante, falha silenciosa, sem tocar Pixel/OpenAI)
 // ---------------------------------------------------------------------------
 
-function sendBehaviorEvent(payload: {
-  event_name: string
-  element_id?: string
-  element_label?: string
-  scroll_depth?: number
-  details?: Record<string, unknown>
-}): void {
-  const s = ensureSession()
+// Monta o corpo COMPLETO de um evento comportamental (com session, is_test,
+// oppref e timestamp). Usado pelo envio normal e pelo beacon.
+function buildBehaviorBody(
+  s: ReturnType<typeof ensureSession>,
+  eventName: string,
+  payload: {
+    element_id?: string
+    element_label?: string
+    scroll_depth?: number
+    visible_duration_ms?: number
+    details?: Record<string, unknown>
+  },
+): Record<string, unknown> {
   const body: Record<string, unknown> = {
-    event_id: newEventId(payload.event_name),
+    event_id: newEventId(eventName),
     session_id: s.sessionId,
-    event_name: payload.event_name,
+    event_name: eventName,
     page_path: safePathname(),
     event_timestamp: Date.now(),
   }
   if (payload.element_id) body.element_id = payload.element_id
   if (payload.element_label) body.element_label = payload.element_label
   if (typeof payload.scroll_depth === 'number') body.scroll_depth = payload.scroll_depth
+  if (typeof payload.visible_duration_ms === 'number') {
+    body.visible_duration_ms = Math.round(payload.visible_duration_ms)
+  }
   const oppref = getOpprefValue()
   if (oppref) body.oppref = oppref
+  if (s.isTest) body.is_test = true
   if (payload.details) body.details = payload.details
+  return body
+}
 
+// Fila para eventos gerados por módulos que não podem depender deste (evita
+// import cíclico): behaviorExposure/behaviorScroll chamam queueBehaviorEvent.
+const queued: Record<string, unknown>[] = []
+let queueScheduled = false
+
+export function queueBehaviorEvent(payload: Record<string, unknown>): void {
+  try {
+    const s = ensureSession()
+    if (s.isTest) payload.is_test = true
+    const oppref = getOpprefValue()
+    if (oppref && payload.oppref === undefined) payload.oppref = oppref
+  } catch (_) {
+    return
+  }
+  queued.push(payload)
+  if (queueScheduled) return
+  queueScheduled = true
+  window.setTimeout(() => {
+    queueScheduled = false
+    const batch = queued.splice(0, queued.length)
+    batch.forEach((p) => sendBehaviorEventRaw(p))
+  }, 0)
+}
+
+function sendBehaviorEventRaw(body: Record<string, unknown>): void {
   const endpoint = `${backendBase()}${ENDPOINT_PATH}`
   try {
     fetch(endpoint, {
@@ -93,6 +141,18 @@ function sendBehaviorEvent(payload: {
   } catch (_) {
     /* silencioso */
   }
+}
+
+function sendBehaviorEvent(payload: {
+  event_name: string
+  element_id?: string
+  element_label?: string
+  scroll_depth?: number
+  details?: Record<string, unknown>
+}): void {
+  const s = ensureSession()
+  const body = buildBehaviorBody(s, payload.event_name, payload)
+  sendBehaviorEventRaw(body)
 }
 
 // page_exit via sendBeacon (melhor esforço no encerramento), com fallback
@@ -123,6 +183,7 @@ function sendBehaviorEventBeacon(payload: Record<string, unknown>): void {
 
 // ---------------------------------------------------------------------------
 // Scroll depth — marcos 25/50/75/100, uma vez cada por sessão
+// + direção/retorno (behaviorScroll.ts), no MESMO throttle de rAF
 // ---------------------------------------------------------------------------
 
 function computeScrollDepth(): number {
@@ -155,6 +216,8 @@ function onScrollCheck(): void {
       })
     }
   }
+  // Direção da rolagem, retorno após o final (deadband 80 px, nada contínuo).
+  handleScrollPosition()
   persistSessionMarks()
 }
 
@@ -193,6 +256,7 @@ function handleSectionEntry(entries: IntersectionObserverEntry[]): void {
       if (sectionId && !s.sections.has(sectionId)) {
         s.sections.add(sectionId)
         s.lastSection = sectionId
+        s.currentSection = sectionId
         sendBehaviorEvent({
           event_name: 'section_viewed',
           element_id: sectionId,
@@ -232,6 +296,8 @@ export function registerBehaviorSection(el: Element | null): void {
   const sectionId = el.getAttribute('data-behavior-section') || el.id
   if (!sectionId || s.sections.has(sectionId)) return
   observer.observe(el)
+  // Exposição + revisitas (behaviorExposure.ts) — mesmo threshold 0.35.
+  trackExposureSection(el, sectionId, el.getAttribute('data-behavior-label') || '')
 }
 
 function attachButtonVisibility(el: Element, meta: ButtonMeta): void {
@@ -261,8 +327,9 @@ function attachButtonVisibility(el: Element, meta: ButtonMeta): void {
   buttonObserver.observe(el)
 }
 
-// Registra um botão Amazon para observação de exposição (button_viewed).
-// Chamado pelo AmazonButton no mount; não altera o href nem o clique.
+// Registra um botão Amazon para observação de exposição (button_viewed) e
+// duração de exposição. Chamado pelo AmazonButton no mount; não altera o href
+// nem o clique.
 export function registerBehaviorButton(el: Element | null, meta: ButtonMeta): void {
   if (!el) return
   try {
@@ -275,8 +342,12 @@ export function registerBehaviorButton(el: Element | null, meta: ButtonMeta): vo
   el.setAttribute('data-behavior-button', meta.buttonId)
   el.setAttribute('data-behavior-position', String(meta.position))
   el.setAttribute('data-behavior-section', meta.section)
-  if (s.buttons.has(`viewed:${meta.buttonId}`)) return
-  attachButtonVisibility(el, meta)
+  if (!s.buttons.has(`viewed:${meta.buttonId}`)) {
+    attachButtonVisibility(el, meta)
+  }
+  // Duração de exposição do botão (behaviorExposure.ts) — sempre, mesmo após
+  // o button_viewed já enviado (a duração continua acumulando).
+  trackExposureButton(el, meta.buttonId, meta.label)
 }
 
 // ---------------------------------------------------------------------------
@@ -295,11 +366,31 @@ export function trackBehaviorButtonClick(meta: ButtonMeta): void {
   s.lastButton = meta.buttonId
   touchActivity()
   persistSessionMarks()
+  // Contexto do clique (item 5): reconstrução da jornada — NUNCA vai à OpenAI,
+  // permanece somente na collection behavior_events.
+  const scrollCtx = getClickScrollContext()
+  const exposureSnapshot = getClickExposureSnapshot()
   sendBehaviorEvent({
     event_name: 'button_clicked',
     element_id: meta.buttonId,
     element_label: meta.label,
-    details: { position: meta.position, section: meta.section },
+    scroll_depth: scrollCtx.depth_pct_at_click,
+    details: {
+      position: meta.position,
+      section: meta.section,
+      scroll_context: {
+        reached_bottom: scrollCtx.reached_bottom,
+        had_upward_return: scrollCtx.had_upward_return,
+        depth_pct_at_click: scrollCtx.depth_pct_at_click,
+        time_since_first_return_ms: scrollCtx.time_since_first_return_ms,
+        returns_count: scrollCtx.returns_count,
+      },
+      sections_revisited_before_click: Object.keys(s.sectionVisitCounts).filter(
+        (id) => s.sectionVisitCounts[id] >= 2,
+      ),
+      revisit_counts: { ...s.sectionVisitCounts },
+      exposure_ms_snapshot: exposureSnapshot,
+    },
   })
 }
 
@@ -313,16 +404,19 @@ function exitTypeName(kind: 'pagehide' | 'hidden' | 'inactive'): string {
   return 'inactive_timeout'
 }
 
-function sendPageExit(kind: 'pagehide' | 'hidden' | 'inactive'): void {
+function buildPageExitBody(
+  kind: 'pagehide' | 'hidden' | 'inactive',
+): Record<string, unknown> | null {
   const s = getState()
-  if (!s) return
+  if (!s) return null
   const now = Date.now()
-  sendBehaviorEventBeacon({
+  const body: Record<string, unknown> = {
     event_id: newEventId('page_exit'),
     session_id: s.sessionId,
     event_name: 'page_exit',
     page_path: safePathname(),
     event_timestamp: now,
+    is_test: s.isTest,
     details: {
       exit_type: exitTypeName(kind),
       max_scroll_depth: s.maxScrollDepth,
@@ -332,7 +426,24 @@ function sendPageExit(kind: 'pagehide' | 'hidden' | 'inactive'): void {
       last_activity_ms: s.lastActivityMs,
       elapsed_ms: now - s.entryMs,
     },
-  })
+  }
+  const oppref = getOpprefValue()
+  if (oppref) body.oppref = oppref
+  return body
+}
+
+function sendPageExit(kind: 'pagehide' | 'hidden' | 'inactive'): void {
+  const body = buildPageExitBody(kind)
+  if (!body) return
+  // Fecha e coleta a exposição pendente (o que ainda está em vista) e anexa
+  // ao MESMO beacon — sem segundo POST, sem perder o tempo visível.
+  try {
+    const exposurePayloads = collectPendingExposureBeacons()
+    if (exposurePayloads.length > 0) body.batch = exposurePayloads
+  } catch (_) {
+    /* melhor esforço */
+  }
+  sendBehaviorEventBeacon(body)
 }
 
 function attachLifecycleTracking(): void {
@@ -346,6 +457,9 @@ function attachLifecycleTracking(): void {
     'visibilitychange',
     () => {
       if (document.visibilityState === 'hidden') {
+        // Pausa TODOS os relógios de exposição antes de sair — o tempo oculto
+        // não é exposição e o flush abaixo captura o que acumulou até aqui.
+        pauseAllExposure()
         sendPageExit('hidden')
         // A aba pode nunca voltar: agenda encerramento por inatividade
         // (30 min). Se voltar a ficar visível, o timer é cancelado.
@@ -362,6 +476,7 @@ function attachLifecycleTracking(): void {
           )
         }
       } else {
+        resumeAllExposure()
         const cur = getState()
         if (cur?.inactivityTimer) {
           window.clearTimeout(cur.inactivityTimer)
