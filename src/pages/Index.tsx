@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { trackPageView, trackContentsViewed } from '@/lib/tracking'
+import { initBehaviorTracking, registerBehaviorSection } from '@/lib/behaviorTracking'
 import { AmazonButton, SectionDivider, AMAZON_PRIMEIRO_URL } from '@/components/AmazonButton'
 import { useRevealOnScroll } from '@/hooks/use-reveal'
 import {
@@ -31,6 +32,19 @@ export default function Index() {
   const closingButtonRef = useRef<HTMLDivElement>(null)
   // Observed inner element of S5 (queens composition): small enough to be fully visible on phones
   const queensRef = useRef<HTMLDivElement>(null)
+  // Rastreamento comportamental: refs das seções reais da landing (exposição visual)
+  const heroSectionRef = useRef<HTMLElement>(null)
+  const sectionRefs = {
+    duas: useRef<HTMLElement>(null),
+    chiang: useRef<HTMLElement>(null),
+    jogadas: useRef<HTMLElement>(null),
+    historia: useRef<HTMLElement>(null),
+    capitulo: useRef<HTMLElement>(null),
+    sobre: useRef<HTMLElement>(null),
+    final: useRef<HTMLElement>(null),
+    aviso: useRef<HTMLElement>(null),
+    serie: useRef<HTMLElement>(null),
+  }
 
   // Mobile fixed bar visibility state
   const [showMobileBar, setShowMobileBar] = useState(false)
@@ -38,6 +52,26 @@ export default function Index() {
   useEffect(() => {
     // 1. Trigger page_viewed (and server Conversions API) once per visit
     trackPageView()
+
+    // 1b. Rastreamento comportamental interno (behavior_events): page_viewed,
+    // scroll_depth e ciclo de vida de saída. Nunca toca Pixel/Conversions API.
+    initBehaviorTracking()
+
+    // 1c. Registra as seções reais da landing para section_viewed
+    // (IntersectionObserver, primeira exposição por sessão).
+    const sectionEls = [
+      heroSectionRef.current,
+      sectionRefs.duas.current,
+      sectionRefs.chiang.current,
+      sectionRefs.jogadas.current,
+      sectionRefs.historia.current,
+      sectionRefs.capitulo.current,
+      sectionRefs.sobre.current,
+      sectionRefs.final.current,
+      sectionRefs.aviso.current,
+      sectionRefs.serie.current,
+    ]
+    sectionEls.forEach((el) => registerBehaviorSection(el))
 
     // 2. Observer for the queens composition inside S5: trigger contents_viewed at 50% visibility.
     // Observing the whole section never reaches 50% on small screens (it is taller than the viewport).
@@ -109,6 +143,9 @@ export default function Index() {
     <div className="min-h-screen bg-[#090706] text-[#E9DFCF] selection:bg-[#D9B66F] selection:text-[#090706]">
       {/* ============ S1 — HERO ============ */}
       <header
+        ref={heroSectionRef}
+        data-behavior-section="hero"
+        data-behavior-label="Hero: capa e chamada principal"
         className="relative overflow-hidden bg-[#090706] border-b border-[#390D18]/40"
         style={{ minHeight: '100svh' }}
       >
@@ -203,7 +240,15 @@ export default function Index() {
 
               {/* Observed top button (desktop): keeps the mobile sticky bar trigger */}
               <div ref={topButtonRef} className="w-full sm:w-[320px]">
-                <AmazonButton className="w-full">Ler na Amazon</AmazonButton>
+                <AmazonButton
+                  className="w-full"
+                  behaviorId="amazon_button_1"
+                  behaviorPosition={1}
+                  behaviorSection="hero"
+                  behaviorLabel="Ler na Amazon — hero"
+                >
+                  Ler na Amazon
+                </AmazonButton>
               </div>
             </div>
           </div>
@@ -213,6 +258,9 @@ export default function Index() {
       <main className="relative">
         {/* ============ S2 — DUAS MULHERES. DOIS JOGOS. ============ */}
         <section
+          ref={sectionRefs.duas}
+          data-behavior-section="duas_mulheres"
+          data-behavior-label="Duas mulheres. Dois jogos."
           aria-labelledby="duas-heading"
           className="bg-[#160D0A] py-16 sm:py-24 px-4 sm:px-6 border-t border-b border-[#390D18]/40"
         >
@@ -315,6 +363,9 @@ export default function Index() {
 
         {/* ============ S3 — UMA INVESTIGAÇÃO EM CHIANG RAI ============ */}
         <section
+          ref={sectionRefs.chiang}
+          data-behavior-section="chiang_rai"
+          data-behavior-label="Uma investigação em Chiang Rai"
           aria-labelledby="chiang-heading"
           className="relative py-20 sm:py-32 px-4 sm:px-6 overflow-hidden"
         >
@@ -362,6 +413,9 @@ export default function Index() {
 
         {/* ============ S4 — NEM TODA JOGADA É VISÍVEL ============ */}
         <section
+          ref={sectionRefs.jogadas}
+          data-behavior-section="jogadas_invisiveis"
+          data-behavior-label="Nem toda jogada é visível"
           aria-labelledby="jogadas-heading"
           className="bg-[#160D0A] py-16 sm:py-24 px-4 sm:px-6 border-t border-[#390D18]/40"
         >
@@ -472,6 +526,9 @@ export default function Index() {
 
         {/* ============ S5 — CONHEÇA A HISTÓRIA (contents_viewed trigger) ============ */}
         <section
+          ref={sectionRefs.historia}
+          data-behavior-section="historia"
+          data-behavior-label="Conheça a história"
           aria-labelledby="historia-heading"
           className="bg-[#090706] py-16 sm:py-24 px-4 sm:px-6"
         >
@@ -526,6 +583,9 @@ export default function Index() {
 
         {/* ============ S6 — LEIA O PRIMEIRO CAPÍTULO ============ */}
         <section
+          ref={sectionRefs.capitulo}
+          data-behavior-section="primeiro_capitulo"
+          data-behavior-label="Leia o primeiro capítulo"
           aria-labelledby="capitulo-heading"
           className="bg-[#160D0A] py-16 sm:py-24 px-4 sm:px-6 border-y border-[#390D18]/40"
         >
@@ -539,7 +599,15 @@ export default function Index() {
                 intenção.
               </p>
               <div className="w-full sm:w-[340px] mx-auto">
-                <AmazonButton className="w-full">Ler na Amazon</AmazonButton>
+                <AmazonButton
+                  className="w-full"
+                  behaviorId="amazon_button_2"
+                  behaviorPosition={2}
+                  behaviorSection="primeiro_capitulo"
+                  behaviorLabel="Ler na Amazon — primeiro capítulo"
+                >
+                  Ler na Amazon
+                </AmazonButton>
               </div>
             </Reveal>
           </div>
@@ -549,6 +617,9 @@ export default function Index() {
 
         {/* ============ S7 — SOBRE O LIVRO ============ */}
         <section
+          ref={sectionRefs.sobre}
+          data-behavior-section="sobre_o_livro"
+          data-behavior-label="Sobre o livro"
           aria-labelledby="sobre-heading"
           className="bg-[#090706] py-16 sm:py-24 px-4 sm:px-6"
         >
@@ -609,6 +680,9 @@ export default function Index() {
 
         {/* ============ S8 — CHAMADA FINAL ============ */}
         <section
+          ref={sectionRefs.final}
+          data-behavior-section="chamada_final"
+          data-behavior-label="Chamada final"
           aria-labelledby="final-heading"
           className="relative py-24 sm:py-36 px-4 sm:px-6 overflow-hidden text-center"
         >
@@ -652,7 +726,13 @@ export default function Index() {
             {/* Observed closing button for mobile sticky bar trigger */}
             <div ref={closingButtonRef} className="w-full sm:w-[380px] mb-10">
               <Reveal>
-                <AmazonButton className="w-full min-h-[64px] text-[18px]">
+                <AmazonButton
+                  className="w-full min-h-[64px] text-[18px]"
+                  behaviorId="amazon_button_3"
+                  behaviorPosition={3}
+                  behaviorSection="chamada_final"
+                  behaviorLabel="Comprar na Amazon — chamada final"
+                >
                   Comprar na Amazon
                 </AmazonButton>
               </Reveal>
@@ -674,6 +754,9 @@ export default function Index() {
 
         {/* ============ S9 — AVISO DE CONTEÚDO ============ */}
         <section
+          ref={sectionRefs.aviso}
+          data-behavior-section="aviso_conteudo"
+          data-behavior-label="Aviso de conteúdo"
           aria-labelledby="aviso-heading"
           className="bg-[#090706] py-12 sm:py-16 px-4 sm:px-6"
         >
@@ -692,6 +775,9 @@ export default function Index() {
 
         {/* ============ S10 — SÉRIE DINASTIA EM RISCO ============ */}
         <section
+          ref={sectionRefs.serie}
+          data-behavior-section="serie_dinastia"
+          data-behavior-label="Série Dinastia em Risco"
           aria-labelledby="serie-heading"
           className="bg-[#160D0A] py-16 sm:py-24 px-4 sm:px-6 border-t border-[#390D18]/40"
         >
@@ -773,7 +859,15 @@ export default function Index() {
         }`}
       >
         <div className="max-w-[380px] mx-auto">
-          <AmazonButton className="w-full">Ler na Amazon</AmazonButton>
+          <AmazonButton
+            className="w-full"
+            behaviorId="amazon_button_4"
+            behaviorPosition={4}
+            behaviorSection="sticky_mobile"
+            behaviorLabel="Ler na Amazon — barra fixa mobile"
+          >
+            Ler na Amazon
+          </AmazonButton>
         </div>
       </aside>
     </div>
