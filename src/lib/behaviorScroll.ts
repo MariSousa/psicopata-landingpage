@@ -89,12 +89,6 @@ export function handleScrollPosition(): void {
         sendScrollEvent(payload)
       }
     }
-    // Alcançou o final da página: marca (uma vez) para o retorno.
-    if (pct >= 100 && !s.reachedBottom) {
-      s.reachedBottom = true
-      s.bottomReachedAtMs = Date.now()
-      s.returnStartedAtMs = null
-    }
   } else if (delta <= -DEADBAND_PX) {
     // Movimento ascendente relevante a partir da referência.
     s.scrollRefDepthPx = y
@@ -124,6 +118,15 @@ export function handleScrollPosition(): void {
       }
       void wasBottom
     }
+  }
+  // Alcançou o final da página: marca (uma vez) para o retorno — INDEPENDENTE
+  // do tamanho do incremento (chegadas ao 100% em passos < deadband, típicos
+  // de trackpad/momentum, também contam). O deadband continua valendo apenas
+  // para a detecção de mudança de direção e para o disparo do retorno.
+  if (pct >= 100 && !s.reachedBottom) {
+    s.reachedBottom = true
+    s.bottomReachedAtMs = Date.now()
+    s.returnStartedAtMs = null
   }
   // |delta| < deadband: ruído — nenhuma direção muda, nada é emitido.
 }
