@@ -1,12 +1,10 @@
 // Mapa dos 10 assets originais da pasta do Drive da usuária.
-// Cada imagem é resolvida primeiro do arquivo LOCAL (public/imagens, baixado
-// pelo script `npm run download:imagens`) e, na ausência dele, do PROXY no
-// backend (`/backend/v1/landing-imagem`, hook pocketbase/hooks/landing_imagem.js),
-// que busca do Drive e serve os bytes pelo próprio site.
+// As imagens otimizadas ficam locais em public/imagens; os originais baixados
+// estão preservados em src/assets/drive-originals. O proxy continua como fallback.
 // Nenhum placeholder é usado em nenhuma hipótese.
 
 export interface LandingImage {
-  /** Caminho do arquivo local, servido de public/ */
+  /** Caminho otimizado do arquivo local, servido de public/ */
   local: string
   /** URL do proxy no backend com ?name=<chave> (fallback enquanto o local não existe) */
   drive: string
@@ -24,27 +22,27 @@ const D = (name: string) =>
 
 export const LANDING_IMAGES = {
   sirinHero: {
-    local: '/imagens/elegancia-sob-a-chuva-noturna.png',
+    local: '/imagens/elegancia-sob-a-chuva-noturna.webp',
     drive: D('sirinHero'),
     alt: 'Sirin Wongsakul, elegante sob a chuva noturna em Chiang Rai',
   },
   lobby: {
-    local: '/imagens/lobby-luxuoso-golden-teak.png',
+    local: '/imagens/lobby-luxuoso-golden-teak.webp',
     drive: D('lobby'),
     alt: 'Lobby luxuoso do hotel Golden Teak em teka dourada',
   },
   corredorTemplo: {
-    local: '/imagens/corredor-hotel-templo-dourado.png',
+    local: '/imagens/corredor-hotel-templo-dourado.webp',
     drive: D('corredorTemplo'),
     alt: 'Corredor de hotel com vista para templo dourado',
   },
   escritorio: {
-    local: '/imagens/escritorio-executivo-dourado.png',
+    local: '/imagens/escritorio-executivo-dourado.webp',
     drive: D('escritorio'),
     alt: 'Escritório executivo dourado com decoração oriental',
   },
   livroHospedes: {
-    local: '/imagens/corredor-vintage-livro-hospedes.png',
+    local: '/imagens/corredor-vintage-livro-hospedes.webp',
     drive: D('livroHospedes'),
     alt: 'Corredor vintage com livro de hóspedes aberto',
   },
@@ -54,7 +52,7 @@ export const LANDING_IMAGES = {
     alt: 'Sirin contemplativa diante de uma janela chuvosa',
   },
   documentos: {
-    local: '/imagens/documentos-segredos-lamparina.png',
+    local: '/imagens/documentos-segredos-lamparina.webp',
     drive: D('documentos'),
     alt: 'Documentos e segredos iluminados por uma lamparina',
   },
@@ -69,7 +67,7 @@ export const LANDING_IMAGES = {
     alt: 'Mesa de chá elegante com orquídeas vermelhas',
   },
   capa: {
-    local: '/imagens/capa-oficial.jpg',
+    local: '/imagens/capa-oficial.webp',
     drive: D('capa'),
     alt: 'Capa oficial do livro Psicopata — Dinastia em Risco',
   },
