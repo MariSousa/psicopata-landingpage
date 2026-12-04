@@ -15,21 +15,6 @@
     sans-serif;
 }
 
-/* Entrada ao rolar: sutil, sem salto de layout */
-.rv {
-  opacity: 0;
-  transform: translateY(22px);
-  transition:
-    opacity 0.9s cubic-bezier(0.22, 0.61, 0.36, 1),
-    transform 0.9s cubic-bezier(0.22, 0.61, 0.36, 1);
-  will-change: opacity, transform;
-}
-
-.rv-in {
-  opacity: 1;
-  transform: none;
-}
-
 /* Dourado envelhecido para textos de destaque */
 .gold-aged {
   background: linear-gradient(115deg, #e3c893 0%, #c6a46b 45%, #9a7b45 100%);
@@ -58,13 +43,9 @@
   }
 }
 
-/* Movimento reduzido: sem entrada, sem 3D */
+/* Movimento reduzido: sem 3D (a revelação via framer-motion respeita
+   prefers-reduced-motion por conta própria — Reveal devolve um div estático) */
 @media (prefers-reduced-motion: reduce) {
-  .rv {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
   .book-3d,
   .book-3d:hover {
     transform: none;

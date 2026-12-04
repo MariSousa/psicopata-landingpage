@@ -2,12 +2,20 @@
 // Atmosfera contínua: preto quente #100d0a, marfim #f2eadb, dourado #c6a46b, borgonha #5c1a24.
 // Sem cartões genéricos nem divisórias rígidas — degradês fundem tudo.
 import React, { useEffect, useRef, useState } from 'react'
-import { useRevealOnScroll } from '@/hooks/use-reveal'
+import { motion, useReducedMotion } from 'framer-motion'
+import type { MotionProps } from 'framer-motion'
 import { registerBehaviorButton, trackBehaviorButtonClick } from '@/lib/behaviorTracking'
+import { LandingImg } from '@/components/landing/LandingImg'
+import { useParallax } from '@/hooks/useParallax'
+import type { LandingImageKey } from '@/landing-images'
 
 export const GOLD = '#c6a46b'
 export const IVORY = '#f2eadb'
 export const WINE = '#5c1a24'
+
+// Alias tipado para motion.div (a versão instalada não propaga className
+// genericamente; este cast restringe as props ao que Reveal usa).
+const MotionDiv = motion.div as React.FC<MotionProps & { children?: React.ReactNode }>
 
 /* ————————————————————— Reveal on scroll (respeita reduced motion) ————————————————————— */
 
@@ -15,21 +23,26 @@ export function Reveal({
   children,
   className = '',
   delay = 0,
+  y = 18,
 }: {
   children: React.ReactNode
   className?: string
   delay?: number
+  y?: number
 }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const observe = useRevealOnScroll()
+  const reduced = useReducedMotion()
+  if (reduced) {
+    return <div className={className}>{children}</div>
+  }
   return (
-    <div
-      ref={(node) => observe(node)}
-      className={`reveal ${className}`}
-      style={delay ? { transitionDelay: `${delay}ms` } : undefined}
+    <MotionDiv
+      initial={{ opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2, margin: '0px 0px -40px 0px' }}
+      transition={{ duration: 0.7, delay: delay / 1000, ease: [0.22, 0.61, 0.36, 1] }}
     >
       {children}
-    </div>
+    </MotionDiv>
   )
 }
 
@@ -208,54 +221,91 @@ export function ReadingProgress() {
   )
 }
 
-/* ————————————————————— Imagem com degradê para o fundo ————————————————————— */
+/* ————————————————————— Imagem editorial com máscara CSS ————————————————————— */
 
+export type FadeMask = 'all' | 'vertical' | 'top' | 'bottom' | 'sides' | 'custom' | 'none'
+
+// Técnica principal de integração: cada foto dissolve as próprias bordas no
+// fundo #100d0a via mask-image — sem retângulos de corte duro. Overlays de
+// degradê ficam reservados para pontos onde há texto sobre a imagem.
+const FADE_MASKS: Record<Exclude<FadeMask, 'custom' | 'none'>, string> = {
+  all: 'radial-gradient(115% 115% at 50% 50%, black 52%, transparent 92%)',
+  vertical: 'linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%)',
+  top: 'linear-gradient(to bottom, transparent 0%, black 34%)',
+  bottom: 'linear-gradient(to top, transparent 0%, black 34%)',
+  sides: 'linear-gradient(to right, transparent 0%, black 16%, black 84%, transparent 100%)',
+}
+
+/**
+ * Único componente de imagem editorial da landing. Envolve o LandingImg
+ * (proxy com fallback, inalterado) e aplica a máscara configurável no <img>.
+ * Com `parallax` (> 0), eleva a foto numa camada mais alta que a moldura
+ * (±strength px via useParallax). `overlay` é um background CSS opcional para
+ * legibilidade de texto. Exige classe de posicionamento em `className`
+ * ("relative" ou "absolute inset-0").
+ */
 export function FadedImage({
-  src,
-  alt,
+  img,
+  fade = 'all',
   className = '',
   imgClassName = '',
-  position = 'center',
-  priority = false,
-  fade = 'all',
+  position,
   aspect,
+  priority = false,
+  parallax = 0,
+  overlay,
+  maskStyle,
+  imgStyle,
 }: {
-  src: string
-  alt: string
+  img: LandingImageKey
+  fade?: FadeMask
   className?: string
   imgClassName?: string
   position?: string
-  priority?: boolean
-  fade?: 'all' | 'bottom' | 'none'
   aspect?: string
+  priority?: boolean
+  parallax?: number
+  overlay?: string
+  maskStyle?: React.CSSProperties
+  imgStyle?: React.CSSProperties
 }) {
-  const fadeLayer =
-    fade === 'all' ? (
-      <div
-        aria-hidden="true"
-        className="absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(ellipse at center, transparent 30%, #100d0a 78%), linear-gradient(to bottom, #100d0a 0%, transparent 22%, transparent 78%, #100d0a 100%)',
-        }}
-      />
-    ) : fade === 'bottom' ? (
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-b from-transparent to-[#100d0a]"
-      />
-    ) : null
+  const parallaxRef = useParallax<HTMLDivElement>(parallax)
+  const mask =
+    maskStyle ??
+    (fade !== 'none'
+      ? {
+          maskImage: FADE_MASKS[fade],
+          WebkitMaskImage: FADE_MASKS[fade],
+        }
+      : undefined)
+  const image = (
+    <LandingImg
+      img={img}
+      imgClassName={`absolute inset-0 w-full h-full object-cover ${imgClassName}`}
+      style={{
+        ...(mask ?? {}),
+        ...(position ? { objectPosition: position } : null),
+        ...imgStyle,
+      }}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : undefined}
+    />
+  )
   return (
-    <figure className={`relative overflow-hidden ${className}`} style={{ aspectRatio: aspect }}>
-      <img
-        src={src}
-        alt={alt}
-        loading={priority ? 'eager' : 'lazy'}
-        decoding="async"
-        className={`absolute inset-0 w-full h-full object-cover ${imgClassName}`}
-        style={{ objectPosition: position }}
-      />
-      {fadeLayer}
-    </figure>
+    <div
+      className={`overflow-hidden ${className}`}
+      style={aspect ? { aspectRatio: aspect } : undefined}
+    >
+      {parallax ? (
+        <div ref={parallaxRef} className="absolute -inset-y-14 inset-x-0">
+          {image}
+        </div>
+      ) : (
+        image
+      )}
+      {overlay ? (
+        <div aria-hidden="true" className="absolute inset-0" style={{ background: overlay }} />
+      ) : null}
+    </div>
   )
 }

@@ -1,19 +1,14 @@
 import { useEffect } from 'react'
 import { trackPageView } from '@/lib/tracking'
 import { initBehaviorTracking } from '@/lib/behaviorTracking'
+import { LandingImg } from '@/components/landing/LandingImg'
 import {
   Reveal,
   TrackedButton,
   SiteHeader,
   ReadingProgress,
+  FadedImage,
 } from '@/components/landing/LandingParts'
-import { LandingImg } from '@/components/landing/LandingImg'
-import { LANDING_IMAGES } from '@/landing-images'
-
-// ————— Assets: as 10 fotos originais da pasta do Drive do usuário —————
-// Servidas de public/imagens (baixadas por scripts/download-imagens.sh);
-// enquanto o arquivo local não existe, o original do Drive é usado.
-const IMG = LANDING_IMAGES
 
 export default function Index() {
   useEffect(() => {
@@ -53,29 +48,26 @@ function Hero() {
       data-behavior-section="hero_sirin"
       className="relative min-h-dvh flex items-end sm:items-center overflow-hidden"
     >
-      {/* Foto de Sirin à direita, bordas dissolvidas — contida no próprio hero */}
-      <div className="absolute inset-y-0 right-0 w-full sm:w-[58%] lg:w-[52%] overflow-hidden">
-        <LandingImg
+      {/* Foto de Sirin à direita: máscara suave nas bordas + parallax sutil.
+          Overlays só para legibilidade do texto à esquerda e na base. */}
+      <div className="absolute inset-y-0 right-0 w-full sm:w-[58%] lg:w-[52%]">
+        <FadedImage
           img="sirinHero"
-          imgClassName="absolute inset-0 w-full h-full object-cover object-top"
-          style={{
+          className="absolute inset-0"
+          position="center top"
+          parallax={26}
+          priority
+          imgStyle={{
             maskImage:
-              'linear-gradient(to left, black 55%, transparent 96%), linear-gradient(to top, black 70%, transparent 100%)',
+              'linear-gradient(to left, black 55%, transparent 96%), linear-gradient(to top, black 72%, transparent 100%)',
             WebkitMaskImage:
-              'linear-gradient(to left, black 55%, transparent 96%), linear-gradient(to top, black 70%, transparent 100%)',
+              'linear-gradient(to left, black 55%, transparent 96%), linear-gradient(to top, black 72%, transparent 100%)',
             maskComposite: 'intersect',
             WebkitMaskComposite: 'source-in',
           }}
-          fetchPriority="high"
-          loading="eager"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(to right, #100d0a 12%, rgba(16,13,10,0.55) 45%, rgba(16,13,10,0) 75%), linear-gradient(to bottom, rgba(16,13,10,0.6) 0%, rgba(16,13,10,0) 25%, rgba(16,13,10,0) 65%, #100d0a 100%)',
-          }}
+          overlay={
+            'linear-gradient(to right, #100d0a 12%, rgba(16,13,10,0.55) 45%, rgba(16,13,10,0) 72%), linear-gradient(to bottom, rgba(16,13,10,0.55) 0%, rgba(16,13,10,0) 25%, rgba(16,13,10,0) 65%, #100d0a 100%)'
+          }
         />
       </div>
 
@@ -126,7 +118,7 @@ function InicioHistoria() {
     <section
       id="a-historia"
       data-behavior-section="inicio_historia"
-      className="relative py-28 sm:py-40"
+      className="relative pt-20 pb-24 sm:pt-24 sm:pb-28"
     >
       <div className="max-w-[720px] mx-auto px-5 sm:px-8">
         <Reveal>
@@ -140,17 +132,17 @@ function InicioHistoria() {
           </h2>
         </Reveal>
         <Reveal delay={240}>
-          <p className="mt-8 font-sans text-[14px] sm:text-[15px] leading-[1.85] text-[#f2eadb]/75 max-w-[560px]">
+          <p className="mt-7 font-sans text-[14px] sm:text-[15px] leading-[1.85] text-[#f2eadb]/75 max-w-[560px]">
             A minha começa numa poltrona de couro, num escritório antigo e num relógio que nunca
             parou. Meu pai caiu. Eu não me levantei logo.
           </p>
         </Reveal>
         <Reveal delay={360}>
-          <blockquote className="mt-14 border-l-2 border-[#5c1a24] pl-6 sm:pl-8">
+          <blockquote className="mt-10 sm:mt-12 border-l-2 border-[#5c1a24] pl-6 sm:pl-8">
             <p className="font-serif italic text-[30px] sm:text-[44px] leading-[1.1] text-[#c6a46b]">
               “Onze minutos.”
             </p>
-            <p className="mt-5 font-sans text-[13px] sm:text-[14px] leading-[1.8] text-[#f2eadb]/60 max-w-[480px]">
+            <p className="mt-4 font-sans text-[13px] sm:text-[14px] leading-[1.8] text-[#f2eadb]/60 max-w-[480px]">
               O tempo exato que levei para fechar o livro-caixa, pegar o telefone e escolher a voz
               certa.
             </p>
@@ -167,21 +159,24 @@ function PanoramicaHotel() {
   return (
     <section data-behavior-section="panoramica_golden_teak" className="relative">
       <figure className="relative overflow-hidden w-full aspect-[4/3] sm:aspect-[21/9]">
-        <LandingImg
+        <FadedImage
           img="lobby"
-          imgClassName="absolute inset-0 w-full h-full object-cover"
-          style={{ objectPosition: 'center 40%' }}
-        />
-        <div
-          aria-hidden="true"
           className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(ellipse at center, transparent 30%, #100d0a 78%), linear-gradient(to bottom, #100d0a 0%, transparent 22%, transparent 78%, #100d0a 100%)',
+          position="center 40%"
+          parallax={38}
+          fade="vertical"
+          imgStyle={{
+            maskImage:
+              'linear-gradient(to bottom, transparent 0%, black 16%, black 84%, transparent 100%), linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
+            WebkitMaskImage:
+              'linear-gradient(to bottom, transparent 0%, black 16%, black 84%, transparent 100%), linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
+            maskComposite: 'intersect',
+            WebkitMaskComposite: 'source-in',
           }}
+          overlay={'radial-gradient(ellipse at center, transparent 34%, rgba(16,13,10,0.55) 82%)'}
         />
       </figure>
-      <div className="absolute inset-0 flex items-end justify-center pb-10 sm:pb-16">
+      <div className="absolute inset-0 flex items-end justify-center pb-8 sm:pb-14">
         <Reveal>
           <p className="font-serif italic text-[22px] sm:text-[32px] text-[#f2eadb] text-center px-6 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
             Há lugares que oferecem mais do que abrigo.
@@ -202,48 +197,40 @@ function GaleriaHotel() {
     'Eu me lembro de todos os nomes.',
   ]
   return (
-    <section data-behavior-section="galeria_hotel" className="relative py-24 sm:py-36">
-      <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
-        {/* Linha 1: corredor panorâmico */}
-        <Reveal>
-          <figure className="relative mb-6 sm:mb-10">
-            <div className="relative overflow-hidden aspect-[4/3] sm:aspect-[16/7]">
-              <LandingImg
-                img="corredorTemplo"
-                imgClassName="absolute inset-0 w-full h-full object-cover"
-                style={{ objectPosition: 'center 55%' }}
-              />
-            </div>
-            <figcaption className="absolute bottom-5 left-6 sm:bottom-8 sm:left-10 font-serif italic text-[19px] sm:text-[27px] text-[#f2eadb] drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
-              {legendas[0]}
-            </figcaption>
-          </figure>
-        </Reveal>
+    <section
+      data-behavior-section="galeria_hotel"
+      className="relative pt-16 sm:pt-20 pb-24 sm:pb-32"
+    >
+      {/* Linha 1 sangra além dos 1200px, costurando com a panorâmica acima */}
+      <figure className="relative w-full max-w-[1440px] mx-auto px-0 sm:px-6 mb-8 sm:mb-14">
+        <div className="relative aspect-[4/3] sm:aspect-[16/7]">
+          <FadedImage
+            img="corredorTemplo"
+            className="absolute inset-0"
+            position="center 55%"
+            fade="all"
+          />
+          <figcaption className="absolute bottom-4 left-6 sm:bottom-8 sm:left-12 font-serif italic text-[19px] sm:text-[27px] text-[#f2eadb] drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
+            {legendas[0]}
+          </figcaption>
+        </div>
+      </figure>
 
-        {/* Linha 2: escritório (grande) + livro de hóspedes (vertical) */}
-        <div className="grid grid-cols-1 sm:grid-cols-[1.5fr_1fr] gap-6 sm:gap-10 items-end">
-          <Reveal>
-            <figure className="relative">
-              <div className="relative overflow-hidden aspect-[4/3]">
-                <LandingImg
-                  img="escritorio"
-                  imgClassName="absolute inset-0 w-full h-full object-cover"
-                />
-              </div>
-              <figcaption className="absolute bottom-4 left-5 sm:bottom-6 sm:left-7 font-serif italic text-[17px] sm:text-[24px] text-[#f2eadb] drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
+        {/* Linha 2: escritório (grande, mais baixo) + livro de hóspedes (vertical, mais alto) */}
+        <div className="grid grid-cols-1 sm:grid-cols-[1.45fr_1fr] gap-10 sm:gap-12 items-center">
+          <Reveal className="sm:translate-y-6">
+            <figure className="relative aspect-[4/3]">
+              <FadedImage img="escritorio" className="absolute inset-0" fade="all" />
+              <figcaption className="absolute bottom-2 left-4 sm:bottom-5 sm:left-7 font-serif italic text-[17px] sm:text-[24px] text-[#f2eadb] drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
                 {legendas[1]}
               </figcaption>
             </figure>
           </Reveal>
-          <Reveal delay={140}>
-            <figure className="relative">
-              <div className="relative overflow-hidden aspect-[4/3] sm:aspect-[3/4]">
-                <LandingImg
-                  img="livroHospedes"
-                  imgClassName="absolute inset-0 w-full h-full object-cover"
-                />
-              </div>
-              <figcaption className="absolute bottom-4 left-5 sm:bottom-6 sm:left-7 font-serif italic text-[17px] sm:text-[24px] text-[#f2eadb] drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
+          <Reveal delay={140} className="sm:-translate-y-8">
+            <figure className="relative aspect-[4/3] sm:aspect-[3/4.4]">
+              <FadedImage img="livroHospedes" className="absolute inset-0" fade="all" />
+              <figcaption className="absolute bottom-2 left-4 sm:bottom-5 sm:left-7 font-serif italic text-[17px] sm:text-[24px] text-[#f2eadb] drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
                 {legendas[2]}
               </figcaption>
             </figure>
@@ -251,7 +238,7 @@ function GaleriaHotel() {
         </div>
 
         <Reveal delay={200}>
-          <p className="mt-10 sm:mt-14 font-serif italic text-[20px] sm:text-[28px] text-[#c6a46b] text-right">
+          <p className="mt-10 sm:mt-16 font-serif italic text-[20px] sm:text-[28px] text-[#c6a46b] text-right">
             {legendas[3]}
           </p>
         </Reveal>
@@ -264,17 +251,14 @@ function GaleriaHotel() {
 
 function DocumentosSegredos() {
   return (
-    <section data-behavior-section="documentos_segredos" className="relative py-24 sm:py-36">
+    <section data-behavior-section="documentos_segredos" className="relative py-16 sm:py-24">
       <div className="max-w-[1200px] mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-10 lg:gap-16 items-center">
-        <Reveal>
-          <figure className="relative overflow-hidden aspect-[4/3]">
-            <LandingImg
-              img="documentos"
-              imgClassName="absolute inset-0 w-full h-full object-cover"
-            />
+        <Reveal className="lg:-translate-y-10">
+          <figure className="relative aspect-[4/3]">
+            <FadedImage img="documentos" className="absolute inset-0" fade="all" />
           </figure>
         </Reveal>
-        <div>
+        <div className="lg:translate-y-10">
           <Reveal>
             <p className="font-sans text-[10px] sm:text-[11px] tracking-[0.3em] uppercase text-[#c6a46b]/85">
               Aprendi cedo a observar.
@@ -316,14 +300,16 @@ function PausaChuva() {
   return (
     <section data-behavior-section="pausa_chuva" className="relative">
       <div className="relative grid grid-cols-1 lg:grid-cols-2 items-center">
-        <figure className="relative overflow-hidden aspect-[4/3] sm:aspect-[4/5]">
-          <LandingImg
+        <figure className="relative aspect-[4/3] sm:aspect-[4/5]">
+          <FadedImage
             img="sirinJanela"
-            imgClassName="absolute inset-0 w-full h-full object-cover"
-            style={{ objectPosition: 'center 30%' }}
+            className="absolute inset-0"
+            position="center 30%"
+            parallax={22}
+            fade="all"
           />
         </figure>
-        <div className="px-6 sm:px-12 lg:pr-20 py-16 sm:py-24 lg:pl-4">
+        <div className="px-6 sm:px-12 lg:pr-20 py-14 sm:py-20 lg:pl-4">
           <Reveal>
             <p className="font-sans text-[10px] sm:text-[11px] tracking-[0.3em] uppercase text-[#c6a46b]/85">
               Entre uma chegada e outra
@@ -351,21 +337,23 @@ function ChegadaCarter() {
   return (
     <section data-behavior-section="chegada_carter" className="relative">
       <div className="absolute inset-0 overflow-hidden">
-        <LandingImg
+        <FadedImage
           img="chegadaCarter"
-          imgClassName="absolute inset-0 w-full h-full object-cover"
-          loading="lazy"
-        />
-        <div
-          aria-hidden="true"
           className="absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(to bottom, #100d0a 0%, rgba(16,13,10,0.55) 30%, rgba(16,13,10,0.72) 70%, #100d0a 100%)',
+          parallax={34}
+          fade="vertical"
+          imgStyle={{
+            maskImage:
+              'linear-gradient(to bottom, transparent 0%, black 22%, black 78%, transparent 100%)',
+            WebkitMaskImage:
+              'linear-gradient(to bottom, transparent 0%, black 22%, black 78%, transparent 100%)',
           }}
+          overlay={
+            'linear-gradient(to bottom, #100d0a 0%, rgba(16,13,10,0.5) 30%, rgba(16,13,10,0.68) 70%, #100d0a 100%)'
+          }
         />
       </div>
-      <div className="relative z-10 max-w-[1200px] mx-auto px-5 sm:px-8 py-28 sm:py-44">
+      <div className="relative z-10 max-w-[1200px] mx-auto px-5 sm:px-8 py-24 sm:py-36">
         <div className="max-w-[600px]">
           <Reveal>
             <p className="font-sans text-[10px] sm:text-[11px] tracking-[0.3em] uppercase text-[#c6a46b]">
@@ -418,7 +406,7 @@ function DuasNarradoras() {
     <section
       id="duas-vozes"
       data-behavior-section="duas_narradoras"
-      className="relative py-24 sm:py-40"
+      className="relative pt-20 sm:pt-28 pb-16 sm:pb-24"
     >
       <div className="max-w-[1000px] mx-auto px-5 sm:px-8">
         <Reveal>
@@ -427,7 +415,7 @@ function DuasNarradoras() {
           </h2>
         </Reveal>
 
-        <div className="mt-16 sm:mt-24 grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-24">
+        <div className="mt-14 sm:mt-20 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-24">
           <Reveal>
             <div className="border-t border-[#c6a46b]/25 pt-8">
               <p className="font-sans text-[11px] tracking-[0.28em] uppercase text-[#c6a46b]">
@@ -438,7 +426,7 @@ function DuasNarradoras() {
               </p>
             </div>
           </Reveal>
-          <Reveal delay={160}>
+          <Reveal delay={160} className="lg:translate-y-8">
             <div className="border-t border-[#5c1a24]/60 pt-8">
               <p className="font-sans text-[11px] tracking-[0.28em] uppercase text-[#a64d5c]">
                 Carter Wessoe
@@ -452,7 +440,7 @@ function DuasNarradoras() {
         </div>
 
         <Reveal delay={280}>
-          <p className="mt-20 sm:mt-28 text-center font-serif italic text-[18px] sm:text-[24px] text-[#c6a46b]/70">
+          <p className="mt-14 sm:mt-20 text-center font-serif italic text-[18px] sm:text-[24px] text-[#c6a46b]/70">
             Você pode confiar em uma delas. Se isso ajudar.
           </p>
         </Reveal>
@@ -468,9 +456,18 @@ function RevelacaoLivro() {
     <section
       id="o-livro"
       data-behavior-section="revelacao_livro"
-      className="relative py-24 sm:py-40"
+      className="relative pt-16 sm:pt-24 pb-24 sm:pb-36"
     >
-      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-14 lg:gap-20 items-center">
+      {/* Sombra dourada de ambiente atrás da capa */}
+      <div
+        aria-hidden="true"
+        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] h-[420px] sm:w-[560px] sm:h-[560px] rounded-full pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(198,164,107,0.14) 0%, rgba(198,164,107,0.05) 45%, transparent 70%)',
+        }}
+      />
+      <div className="relative max-w-[1200px] mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-14 lg:gap-20 items-center">
         {/* Capa com leve efeito 3D (sem movimento se reduced-motion) */}
         <Reveal>
           <div className="book-3d-wrap mx-auto w-[240px] sm:w-[300px]">
@@ -529,18 +526,18 @@ function ConviteFinal() {
   return (
     <section id="final" data-behavior-section="convite_final" className="relative">
       <div className="relative min-h-[80vh] flex items-center justify-center overflow-hidden">
-        <LandingImg
+        <FadedImage
           img="chaOrquideas"
-          imgClassName="absolute inset-0 w-full h-full object-cover"
-          loading="lazy"
-        />
-        <div
-          aria-hidden="true"
           className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(ellipse at center, rgba(16,13,10,0.35) 0%, rgba(16,13,10,0.82) 75%, #100d0a 100%)',
+          parallax={24}
+          imgStyle={{
+            maskImage: 'radial-gradient(ellipse 120% 100% at 50% 50%, black 40%, transparent 92%)',
+            WebkitMaskImage:
+              'radial-gradient(ellipse 120% 100% at 50% 50%, black 40%, transparent 92%)',
           }}
+          overlay={
+            'radial-gradient(ellipse at center, rgba(16,13,10,0.35) 0%, rgba(16,13,10,0.82) 75%, #100d0a 100%)'
+          }
         />
         <div className="relative z-10 text-center px-6 py-28 sm:py-40">
           <Reveal>
@@ -579,7 +576,7 @@ function ConviteFinal() {
 
 function Footer() {
   return (
-    <footer data-behavior-section="rodape" className="relative pt-14 pb-10 px-5 sm:px-8">
+    <footer data-behavior-section="rodape" className="relative pt-10 pb-10 px-5 sm:px-8">
       <div className="max-w-[720px] mx-auto text-center">
         <Reveal>
           <details className="group text-left inline-block w-full">
