@@ -1,28 +1,33 @@
 // Golden Teak em QUATRO ATOS — composição de obras emolduradas da seção do hotel.
 //
-// REFERÊNCIA VISUAL (mockup do usuário): uma fotografia principal grande em
-// paisagem, duas menores à direita com sobreposição parcial e proporções
-// diferentes, molduras finas douradas com passe-partout escuro, sombra
-// profunda, filetes dourados e espaço negativo. Adaptada à narrativa:
+// REFERÊNCIA VISUAL (mockup do usuário): um bloco único e coeso. Uma fotografia
+// principal grande em paisagem à esquerda, acompanhada de duas menores à direita
+// com sobreposição parcial (a de baixo cai sobre o canto da principal, em plano
+// superior, com sombra própria). Molduras douradas finas, passe-partout escuro,
+// sombra profunda, filetes e emblemas dourados e vinho.
 //
-//   ATO I  — A FACHADA       corredorTemplo: principal grande em paisagem
-//                            (8 colunas), legenda abaixo, organizada e elegante.
-//   ATO II — A HOSPITALIDADE lobby: menor, à direita, sobrepondo a borda da
-//                            principal no desktop (mobile: abaixo, sem sobrepor).
-//   ATO III — O QUE NÃO SE VÊ escritorio: paisagem média à esquerda, levemente
-//                            girada, penumbra na vinheta.
-//   ATO IV — A OUTRA FACE    livroHospedes: vertical à direita, mais baixa e
-//                            inclinada, vinheta mais fechada = atmosfera sombria.
+//   ATO I  — A FACHADA       corredorTemplo: principal grande, à esquerda.
+//   ATO II — A HOSPITALIDADE lobby: menor, à direita, acima; encosta na principal.
+//   ATO III — O QUE NÃO SE VÊ escritorio: principal, à esquerda, leve inclinação.
+//   ATO IV — A OUTRA FACE    livroHospedes: menor, à direita e mais baixa, sobrepõe
+//                            o canto da principal; véu mais sombrio.
 //
-// Mobile (375px): tudo empilha em uma coluna com recuo alternado (principal
-// em largura cheia, menores deslocadas), sem sobreposição e sem rolagem
+// Mobile (375px): empilha em uma coluna, principal primeiro, menores depois, sem
+// sobreposição (as margens negativas só existem a partir de sm:) e sem rolagem
 // horizontal (overflow-x contido na raiz).
 //
 // RASTREAMENTO PRESERVADO: as duas <section> mantêm os data-behavior-section
 // originais ("panoramicas_golden_teak" — Atos I–II — e "par_escritorio_livro"
 // — Atos III–IV) e os data-behavior-label nas mesmas posições.
 import { Reveal } from '@/components/landing/LandingParts'
-import { GoldRule, GoldenTeakFrame } from '@/components/landing/GoldenTeakFrame'
+import {
+  ArtDecoCorner,
+  EmblemSquare,
+  GoldRule,
+  GoldenTeakFrame,
+  TopRule,
+  TriRule,
+} from '@/components/landing/GoldenTeakFrame'
 
 // Vinheta suave: legibilidade da legenda sem escurecer a luz dourada.
 const VIGNETTE = 'radial-gradient(ellipse at center, transparent 40%, rgba(16,13,10,0.45) 88%)'
@@ -46,6 +51,10 @@ function AtoPanoramicas() {
       data-behavior-label="Golden Teak — Atos I e II"
       className="relative pt-4 pb-6 sm:pb-10"
     >
+      <div className="max-w-[1080px] mx-auto px-5 sm:px-8">
+        <TopRule className="mb-10 sm:mb-14" />
+      </div>
+
       {/* Abertura de boas-vindas, em tom de anfitriã. */}
       <Reveal>
         <div className="max-w-[1080px] mx-auto px-5 sm:px-8 pb-8 sm:pb-12">
@@ -60,16 +69,16 @@ function AtoPanoramicas() {
       </Reveal>
 
       <div className="relative max-w-[1080px] mx-auto px-5 sm:px-8 grid grid-cols-12 gap-x-6 items-start">
-        {/* ATO I — A FACHADA: a principal, grande, em paisagem. */}
-        <div className="col-span-12 sm:col-span-8">
+        {/* ATO I — A FACHADA: a principal, grande, em paisagem, à esquerda. */}
+        <div className="col-span-12 sm:col-span-7 relative z-0">
           <Reveal>
             <GoldenTeakFrame
               img="corredorTemplo"
-              aspectClassName="aspect-[4/3] sm:aspect-[3/2]"
+              aspectClassName="aspect-[4/3] sm:aspect-[16/10]"
               position="center 55%"
               overlay={VIGNETTE}
               caption={
-                <figcaption className={CAPTION}>
+                <figcaption className={`${CAPTION} sm:max-w-[88%]`}>
                   Há lugares que oferecem mais do que abrigo.
                 </figcaption>
               }
@@ -77,13 +86,13 @@ function AtoPanoramicas() {
           </Reveal>
         </div>
 
-        {/* ATO II — A HOSPITALIDADE: menor, deslocada para baixo; no desktop
-            avança uma coluna sobre a principal (sobreposição parcial). */}
-        <div className="col-span-9 col-start-4 mt-10 sm:col-span-5 sm:col-start-8 sm:mt-40 relative z-10">
+        {/* ATO II — A HOSPITALIDADE: menor, à direita e acima, com a borda
+            esquerda quase tocando a principal. No desktop sobrepõe levemente. */}
+        <div className="col-span-9 col-start-4 mt-10 sm:col-span-5 sm:col-start-8 sm:mt-24 sm:-ml-[9%] relative z-10">
           <Reveal delay={160}>
             <GoldenTeakFrame
               img="lobby"
-              aspectClassName="aspect-[4/3]"
+              aspectClassName="aspect-[4/3] sm:aspect-[16/10]"
               position="center 40%"
               overlay={VIGNETTE}
               caption={
@@ -122,17 +131,17 @@ function AtoSombra() {
       </div>
 
       <div className="relative max-w-[1080px] mx-auto px-5 sm:px-8 grid grid-cols-12 gap-x-6 items-start">
-        {/* ATO III — O QUE NÃO SE VÊ: paisagem média, levemente inclinada. */}
-        <div className="col-span-11 sm:col-span-7">
+        {/* ATO III — O QUE NÃO SE VÊ: principal, à esquerda, levemente inclinada. */}
+        <div className="col-span-11 sm:col-span-7 relative z-0">
           <Reveal>
             <GoldenTeakFrame
               img="escritorio"
-              aspectClassName="aspect-[4/3.4] sm:aspect-[4/3]"
+              aspectClassName="aspect-[4/3.4] sm:aspect-[16/10]"
               position="center"
               overlay={VIGNETTE_DARK}
               tilt="sm:-rotate-[0.6deg]"
               caption={
-                <figcaption className={`${CAPTION} sm:text-[24px]`}>
+                <figcaption className={`${CAPTION} sm:text-[24px] sm:max-w-[88%]`}>
                   Nem toda porta conduz à recepção.
                 </figcaption>
               }
@@ -140,24 +149,31 @@ function AtoSombra() {
           </Reveal>
         </div>
 
-        {/* ATO IV — A OUTRA FACE: vertical, mais baixa, sobrepõe a borda do Ato III
-            no desktop, inclinação maior e véu mais sombrio. */}
-        <div className="col-span-10 col-start-3 mt-12 sm:col-span-5 sm:col-start-8 sm:mt-44 relative z-10">
+        {/* ATO IV — A OUTRA FACE: menor, à direita e mais baixa; a borda esquerda
+            cai sobre o canto inferior direito da principal, em plano superior. */}
+        <div className="col-span-10 col-start-3 mt-12 sm:col-span-5 sm:col-start-8 sm:mt-44 sm:-ml-[12%] relative z-20">
           <Reveal delay={140}>
-            <GoldenTeakFrame
-              img="livroHospedes"
-              aspectClassName="aspect-[3/3.4] sm:aspect-[3/4]"
-              position="center"
-              overlay={SHADOW_VEIL}
-              tilt="sm:rotate-[1.2deg]"
-              caption={
-                <figcaption className={`${CAPTION} text-right sm:text-[24px]`}>
-                  Há decisões que passam de mão em mão.
-                </figcaption>
-              }
-            />
+            <div className="relative">
+              <GoldenTeakFrame
+                img="livroHospedes"
+                aspectClassName="aspect-[3/3.4] sm:aspect-[3/4]"
+                position="center"
+                overlay={SHADOW_VEIL}
+                tilt="sm:rotate-[1.2deg]"
+                caption={
+                  <figcaption className={`${CAPTION} text-right sm:text-[24px]`}>
+                    Há decisões que passam de mão em mão.
+                  </figcaption>
+                }
+              />
+              <span className="hidden sm:block absolute -right-10 top-4">
+                <EmblemSquare />
+              </span>
+            </div>
           </Reveal>
         </div>
+
+        <ArtDecoCorner className="hidden sm:block -left-3 -bottom-8" />
       </div>
 
       {/* Transição II→IV: a suspeita cresce sem explicar nada — Sirin segue
@@ -175,6 +191,10 @@ function AtoSombra() {
             mantidas em silêncio.”
           </p>
         </Reveal>
+      </div>
+
+      <div className="max-w-[1080px] mx-auto px-5 sm:px-8 mt-14 sm:mt-20">
+        <TriRule />
       </div>
     </section>
   )
