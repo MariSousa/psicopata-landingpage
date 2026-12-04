@@ -11,14 +11,13 @@
 //  2. SEQUÊNCIA DE   — bloco de texto central-alinhado ("Toda família guarda
 //     TEXTO            uma versão da verdade." + parágrafo + citação "Onze
 //                      minutos." em dourado) SEM imagem.
-//  3. PANORÂMICA 1   — foto horizontal larga (corredor/templo) sangrando as
-//                     bordas, alta (~4:3 mobile), com legenda curta em
-//                     itálico canto inferior esquerdo.
-//  4. PANORÂMICA 2   — outra horizontal larga (lobby), logo abaixo, com
-//                     legenda inferior; as duas costuradas por máscaras.
-//  5. PAR DUAL       — escritório (quase quadrado, esquerda, ~55% largura) +
-//                     livro de hóspedes (vertical alto, direita, mais baixo),
-//                     assimétricos, com legendas sobrepostas.
+//  3–5. GOLDEN TEAK   — QUATRO ATOS (GoldenTeakAtos.tsx, reformulação 2026-12):
+//                     I A fachada (corredor/templo, panorâmica 21/9, acolhimento)
+//                     II A hospitalidade (lobby, formalidade discreta)
+//                     III O que não se vê (escritório, primeiros sinais)
+//                     IV A outra face (livro de hóspedes, contraste sombrio)
+//                     Sem galeria/cartões: máscaras, parallax, composição
+//                     assimétrica; rastreamento data-behavior-* preservado.
 //  6. DOCUMENTOS     — foto de documentos/lamparina à ESQUERDA (~60%), texto
 //                     à direita alinhado à esquerda; título grande, citação
 //                     dourada com filete borgonha.
@@ -58,6 +57,7 @@ import {
   ConviteFinal,
   Footer,
 } from '@/components/landing/LandingSections'
+import { GoldenTeakAtos } from '@/components/landing/GoldenTeakAtos'
 
 export default function Index() {
   useEffect(() => {
@@ -73,8 +73,7 @@ export default function Index() {
       <main>
         <Hero />
         <InicioHistoria />
-        <PanoramicasHotel />
-        <ParEscritorioLivro />
+        <GoldenTeakAtos />
         <DocumentosSegredos />
         <PausaChuva />
         <ChegadaCarter />
@@ -194,133 +193,6 @@ function InicioHistoria() {
               certa.
             </p>
           </blockquote>
-        </Reveal>
-      </div>
-    </section>
-  )
-}
-
-/* ———————————————————— 3–4. Panorâmicas costuradas (corredor/templo + lobby) ———————————————————— */
-
-function PanoramicasHotel() {
-  return (
-    <section
-      data-behavior-section="panoramicas_golden_teak"
-      className="relative pt-4 pb-6 sm:pb-10"
-    >
-      {/* Panorâmica 1: sangra a largura toda, alta no mobile (4:3), dissolve
-          nas quatro bordas; legenda em itálico, canto inferior esquerdo. */}
-      <figure className="relative w-full aspect-[4/3] sm:aspect-[21/9] overflow-visible">
-        <FadedImage
-          img="corredorTemplo"
-          className="absolute inset-0"
-          position="center 55%"
-          parallax={30}
-          fade="none"
-          imgStyle={{
-            maskImage:
-              'linear-gradient(to bottom, transparent 0%, black 18%, black 80%, transparent 100%), linear-gradient(to right, transparent 0%, black 9%, black 91%, transparent 100%)',
-            WebkitMaskImage:
-              'linear-gradient(to bottom, transparent 0%, black 18%, black 80%, transparent 100%), linear-gradient(to right, transparent 0%, black 9%, black 91%, transparent 100%)',
-            maskComposite: 'intersect',
-            WebkitMaskComposite: 'source-in',
-          }}
-          overlay={'radial-gradient(ellipse at center, transparent 38%, rgba(16,13,10,0.5) 85%)'}
-        />
-        <figcaption className="absolute bottom-5 left-6 sm:bottom-8 sm:left-12 z-10 font-serif italic text-[20px] sm:text-[28px] text-[#f2eadb] drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
-          Há lugares que oferecem mais do que abrigo.
-        </figcaption>
-      </figure>
-
-      {/* Panorâmica 2: lobby, logo abaixo, mesma largura, legenda centrada. */}
-      <figure className="relative w-full aspect-[4/3] sm:aspect-[21/9] -mt-2 sm:-mt-6">
-        <FadedImage
-          img="lobby"
-          className="absolute inset-0"
-          position="center 40%"
-          parallax={30}
-          fade="none"
-          imgStyle={{
-            maskImage:
-              'linear-gradient(to bottom, transparent 0%, black 18%, black 80%, transparent 100%), linear-gradient(to right, transparent 0%, black 9%, black 91%, transparent 100%)',
-            WebkitMaskImage:
-              'linear-gradient(to bottom, transparent 0%, black 18%, black 80%, transparent 100%), linear-gradient(to right, transparent 0%, black 9%, black 91%, transparent 100%)',
-            maskComposite: 'intersect',
-            WebkitMaskComposite: 'source-in',
-          }}
-          overlay={'radial-gradient(ellipse at center, transparent 38%, rgba(16,13,10,0.5) 85%)'}
-        />
-        <figcaption className="absolute bottom-5 inset-x-0 z-10 text-center font-serif italic text-[20px] sm:text-[28px] text-[#f2eadb] px-6 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
-          O hotel também sabe guardar silêncio.
-        </figcaption>
-      </figure>
-    </section>
-  )
-}
-
-/* ———————————————————— 5. Par assimétrico: escritório + livro de hóspedes ———————————————————— */
-
-function ParEscritorioLivro() {
-  return (
-    <section
-      data-behavior-section="par_escritorio_livro"
-      className="relative pt-10 sm:pt-14 pb-10 sm:pb-16"
-    >
-      <div className="max-w-[1080px] mx-auto px-5 sm:px-8 grid grid-cols-1 sm:grid-cols-[1.2fr_1fr] gap-8 sm:gap-10 items-start">
-        {/* Escritório: quase quadrado, à esquerda, mais alto na página */}
-        <Reveal>
-          <figure className="relative aspect-[4/3.4] sm:aspect-[4/3.6] -translate-y-2 sm:translate-y-4">
-            <FadedImage
-              img="escritorio"
-              className="absolute inset-0"
-              position="center"
-              fade="none"
-              imgStyle={{
-                maskImage:
-                  'radial-gradient(120% 115% at 50% 50%, black 44%, rgba(0,0,0,0.5) 70%, transparent 93%)',
-                WebkitMaskImage:
-                  'radial-gradient(120% 115% at 50% 50%, black 44%, rgba(0,0,0,0.5) 70%, transparent 93%)',
-              }}
-              overlay={
-                'radial-gradient(circle at center, transparent 45%, rgba(16,13,10,0.35) 82%)'
-              }
-            />
-            <figcaption className="absolute bottom-3 left-4 sm:bottom-5 sm:left-6 z-10 font-serif italic text-[18px] sm:text-[24px] text-[#f2eadb] drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
-              As portas ficam abertas para quem sabe bater.
-            </figcaption>
-          </figure>
-        </Reveal>
-
-        {/* Livro de hóspedes: vertical, à direita, deslocado para baixo */}
-        <Reveal delay={140} className="sm:translate-y-10">
-          <figure className="relative aspect-[3/3.2] sm:aspect-[3/4.2] max-w-[340px] sm:max-w-none ml-auto w-full">
-            <FadedImage
-              img="livroHospedes"
-              className="absolute inset-0"
-              position="center"
-              fade="none"
-              imgStyle={{
-                maskImage:
-                  'radial-gradient(115% 112% at 50% 50%, black 42%, rgba(0,0,0,0.5) 68%, transparent 92%)',
-                WebkitMaskImage:
-                  'radial-gradient(115% 112% at 50% 50%, black 42%, rgba(0,0,0,0.5) 68%, transparent 92%)',
-              }}
-              overlay={
-                'radial-gradient(circle at center, transparent 45%, rgba(16,13,10,0.35) 82%)'
-              }
-            />
-            <figcaption className="absolute bottom-3 right-4 sm:bottom-5 sm:right-6 z-10 font-serif italic text-[18px] sm:text-[24px] text-[#f2eadb] text-right drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
-              Há decisões que passam de mão em mão.
-            </figcaption>
-          </figure>
-        </Reveal>
-      </div>
-
-      <div className="max-w-[1080px] mx-auto px-5 sm:px-8">
-        <Reveal delay={200}>
-          <p className="mt-8 sm:mt-12 font-serif italic text-[19px] sm:text-[27px] text-[#c6a46b] text-right">
-            Eu me lembro de todos os nomes.
-          </p>
         </Reveal>
       </div>
     </section>
