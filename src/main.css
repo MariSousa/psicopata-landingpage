@@ -144,15 +144,17 @@
   }
 }
 
-
 /* Acabamento editorial da landing: uma atmosfera contínua entre as cenas. */
 #inicio {
   background-color: var(--psk-black);
   background-image:
-    radial-gradient(ellipse 78% 24% at 78% 8%, rgba(142, 101, 49, .10), transparent 76%),
-    linear-gradient(180deg, rgba(16, 13, 10, .92), rgba(16, 13, 10, .965)),
+    radial-gradient(ellipse 78% 24% at 78% 8%, rgba(142, 101, 49, 0.1), transparent 76%),
+    linear-gradient(180deg, rgba(16, 13, 10, 0.92), rgba(16, 13, 10, 0.965)),
     url('/imagens/lobby-luxuoso-golden-teak.webp');
-  background-position: center top, center top, center top;
+  background-position:
+    center top,
+    center top,
+    center top;
   background-size: auto, auto, cover;
   background-attachment: fixed, fixed, fixed;
 }
@@ -161,12 +163,12 @@
   height: 76px;
   max-width: 1200px;
   padding-inline: clamp(20px, 5vw, 64px);
-  border-bottom: 1px solid rgba(242, 234, 219, .14);
+  border-bottom: 1px solid rgba(242, 234, 219, 0.14);
 }
 
 /* Mais conforto de leitura nos parágrafos narrativos, sem ampliar microcopy ou títulos. */
-#inicio main p[class*="leading-[1.8"] {
-  color: rgba(242, 234, 219, .84);
+#inicio main p[class*='leading-[1.8'] {
+  color: rgba(242, 234, 219, 0.84);
   font-size: 16px;
   line-height: 1.85;
 }
@@ -181,11 +183,11 @@
   box-shadow: none !important;
   color: #eddfc9 !important;
   font-size: 11px !important;
-  letter-spacing: .15em !important;
+  letter-spacing: 0.15em !important;
   line-height: 1.5;
   text-align: left;
   transform: none !important;
-  transition: color .25s ease;
+  transition: color 0.25s ease;
 }
 
 #inicio a[data-behavior-button]::after {
@@ -194,18 +196,27 @@
   height: 38px;
   flex: 0 0 38px;
   place-items: center;
-  border: 1px solid rgba(198, 164, 107, .68);
+  border: 1px solid rgba(198, 164, 107, 0.68);
   border-radius: 50%;
   color: var(--psk-gold);
   content: '→';
   font-size: 17px;
   font-weight: 400;
-  transition: transform .3s ease, color .3s ease, background .3s ease;
+  transition:
+    transform 0.3s ease,
+    color 0.3s ease,
+    background 0.3s ease;
 }
 
-#inicio a[data-behavior-position="1"]::after { content: '↓'; }
-#inicio a[data-behavior-position="4"]::after { content: '↑'; }
-#inicio a[data-behavior-button]:hover { color: #f4e6cf !important; }
+#inicio a[data-behavior-position='1']::after {
+  content: '↓';
+}
+#inicio a[data-behavior-position='4']::after {
+  content: '↑';
+}
+#inicio a[data-behavior-button]:hover {
+  color: #f4e6cf !important;
+}
 #inicio a[data-behavior-button]:hover::after {
   transform: translateX(4px);
   border-color: var(--psk-gold);
@@ -215,7 +226,9 @@
 
 @media (hover: hover) and (min-width: 640px) {
   #inicio main figure img {
-    transition: transform 1s cubic-bezier(.2, .7, .2, 1), filter 1s ease;
+    transition:
+      transform 1s cubic-bezier(0.2, 0.7, 0.2, 1),
+      filter 1s ease;
   }
 
   #inicio main figure:hover img {
@@ -234,7 +247,7 @@
     padding-inline: 20px;
   }
 
-  #inicio main p[class*="leading-[1.8"] {
+  #inicio main p[class*='leading-[1.8'] {
     font-size: 15px;
     line-height: 1.82;
   }
