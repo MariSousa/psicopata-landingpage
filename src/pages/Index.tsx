@@ -6,25 +6,14 @@ import {
   TrackedButton,
   SiteHeader,
   ReadingProgress,
-  FadedImage,
 } from '@/components/landing/LandingParts'
+import { LandingImg } from '@/components/landing/LandingImg'
+import { LANDING_IMAGES } from '@/landing-images'
 
 // ————— Assets: as 10 fotos originais da pasta do Drive do usuário —————
-// Baixadas para public/imagens (qualidade máxima, sem substitutos).
-const IMG = {
-  sirinHero: '/imagens/elegancia-sob-a-chuva-noturna.png',
-  lobby: '/imagens/lobby-luxuoso-golden-teak.png',
-  corredorTemplo: '/imagens/corredor-hotel-templo-dourado.png',
-  escritorio: '/imagens/escritorio-executivo-dourado.png',
-  livroHospedes: '/imagens/corredor-vintage-livro-hospedes.png',
-  sirinJanela: '/imagens/mulher-contemplativa-janela-chuvosa.webp',
-  documentos: '/imagens/documentos-segredos-lamparina.png',
-  chegadaCarter: '/imagens/entrada-tropical-pos-chuva.webp',
-  chaOrquideas: '/imagens/cha-elegante-orquideas-vermelhas.webp',
-  capa: '/imagens/capa-oficial.jpg',
-} as const
-
-const FADE_BG = '#100d0a'
+// Servidas de public/imagens (baixadas por scripts/download-imagens.sh);
+// enquanto o arquivo local não existe, o original do Drive é usado.
+const IMG = LANDING_IMAGES
 
 export default function Index() {
   useEffect(() => {
@@ -66,9 +55,8 @@ function Hero() {
     >
       {/* Foto de Sirin à direita, bordas dissolvidas */}
       <div className="absolute inset-y-0 right-0 w-full sm:w-[58%] lg:w-[52%]">
-        <img
-          src={IMG.sirinHero}
-          alt="Sirin Wongsakul, elegante sob a chuva noturna em Chiang Rai"
+        <LandingImg
+          img="sirinHero"
           className="absolute inset-0 w-full h-full object-cover object-top"
           style={{
             maskImage:
@@ -79,6 +67,7 @@ function Hero() {
             WebkitMaskComposite: 'source-in',
           }}
           fetchPriority="high"
+          loading="eager"
         />
         <div
           aria-hidden="true"
@@ -177,13 +166,21 @@ function InicioHistoria() {
 function PanoramicaHotel() {
   return (
     <section data-behavior-section="panoramica_golden_teak" className="relative">
-      <FadedImage
-        src={IMG.lobby}
-        alt="Lobby luxuoso do hotel Golden Teak em teka dourada"
-        className="w-full"
-        aspect="21/9"
-        position="center 40%"
-      />
+      <figure className="relative overflow-hidden w-full" style={{ aspectRatio: '21/9' }}>
+        <LandingImg
+          img="lobby"
+          className="absolute inset-0 w-full h-full object-cover"
+          style={{ objectPosition: 'center 40%' }}
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse at center, transparent 30%, #100d0a 78%), linear-gradient(to bottom, #100d0a 0%, transparent 22%, transparent 78%, #100d0a 100%)',
+          }}
+        />
+      </figure>
       <div className="absolute inset-0 flex items-end justify-center pb-10 sm:pb-16">
         <Reveal>
           <p className="font-serif italic text-[22px] sm:text-[32px] text-[#f2eadb] text-center px-6 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
@@ -210,12 +207,13 @@ function GaleriaHotel() {
         {/* Linha 1: corredor panorâmico */}
         <Reveal>
           <figure className="relative mb-6 sm:mb-10">
-            <FadedImage
-              src={IMG.corredorTemplo}
-              alt="Corredor de hotel com vista para templo dourado"
-              aspect="16/7"
-              position="center 55%"
-            />
+            <figure className="relative overflow-hidden" style={{ aspectRatio: '16/7' }}>
+              <LandingImg
+                img="corredorTemplo"
+                className="absolute inset-0 w-full h-full object-cover"
+                style={{ objectPosition: 'center 55%' }}
+              />
+            </figure>
             <figcaption className="absolute bottom-5 left-6 sm:bottom-8 sm:left-10 font-serif italic text-[19px] sm:text-[27px] text-[#f2eadb] drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
               {legendas[0]}
             </figcaption>
@@ -226,11 +224,12 @@ function GaleriaHotel() {
         <div className="grid grid-cols-1 sm:grid-cols-[1.5fr_1fr] gap-6 sm:gap-10 items-end">
           <Reveal>
             <figure className="relative">
-              <FadedImage
-                src={IMG.escritorio}
-                alt="Escritório executivo dourado com decoração oriental"
-                aspect="4/3"
-              />
+              <div className="relative overflow-hidden" style={{ aspectRatio: '4/3' }}>
+                <LandingImg
+                  img="escritorio"
+                  className="absolute inset-0 w-full h-full object-cover"
+                />
+              </div>
               <figcaption className="absolute bottom-4 left-5 sm:bottom-6 sm:left-7 font-serif italic text-[17px] sm:text-[24px] text-[#f2eadb] drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
                 {legendas[1]}
               </figcaption>
@@ -238,11 +237,12 @@ function GaleriaHotel() {
           </Reveal>
           <Reveal delay={140}>
             <figure className="relative">
-              <FadedImage
-                src={IMG.livroHospedes}
-                alt="Corredor vintage com livro de hóspedes aberto"
-                aspect="3/4"
-              />
+              <div className="relative overflow-hidden" style={{ aspectRatio: '3/4' }}>
+                <LandingImg
+                  img="livroHospedes"
+                  className="absolute inset-0 w-full h-full object-cover"
+                />
+              </div>
               <figcaption className="absolute bottom-4 left-5 sm:bottom-6 sm:left-7 font-serif italic text-[17px] sm:text-[24px] text-[#f2eadb] drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
                 {legendas[2]}
               </figcaption>
@@ -267,11 +267,9 @@ function DocumentosSegredos() {
     <section data-behavior-section="documentos_segredos" className="relative py-24 sm:py-36">
       <div className="max-w-[1200px] mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-10 lg:gap-16 items-center">
         <Reveal>
-          <FadedImage
-            src={IMG.documentos}
-            alt="Documentos e segredos iluminados por uma lamparina"
-            aspect="4/3"
-          />
+          <figure className="relative overflow-hidden" style={{ aspectRatio: '4/3' }}>
+            <LandingImg img="documentos" className="absolute inset-0 w-full h-full object-cover" />
+          </figure>
         </Reveal>
         <div>
           <Reveal>
@@ -315,12 +313,13 @@ function PausaChuva() {
   return (
     <section data-behavior-section="pausa_chuva" className="relative">
       <div className="relative grid grid-cols-1 lg:grid-cols-2 items-center">
-        <FadedImage
-          src={IMG.sirinJanela}
-          alt="Sirin contemplativa diante de uma janela chuvosa"
-          aspect="4/5"
-          position="center 30%"
-        />
+        <figure className="relative overflow-hidden" style={{ aspectRatio: '4/5' }}>
+          <LandingImg
+            img="sirinJanela"
+            className="absolute inset-0 w-full h-full object-cover"
+            style={{ objectPosition: 'center 30%' }}
+          />
+        </figure>
         <div className="px-6 sm:px-12 lg:pr-20 py-16 sm:py-24 lg:pl-4">
           <Reveal>
             <p className="font-sans text-[10px] sm:text-[11px] tracking-[0.3em] uppercase text-[#c6a46b]/85">
@@ -349,12 +348,10 @@ function ChegadaCarter() {
   return (
     <section data-behavior-section="chegada_carter" className="relative">
       <div className="absolute inset-0">
-        <img
-          src={IMG.chegadaCarter}
-          alt="Entrada tropical iluminada após a chuva, por onde Carter chega"
+        <LandingImg
+          img="chegadaCarter"
           className="absolute inset-0 w-full h-full object-cover"
           loading="lazy"
-          decoding="async"
         />
         <div
           aria-hidden="true"
@@ -474,12 +471,10 @@ function RevelacaoLivro() {
         {/* Capa com leve efeito 3D (sem movimento se reduced-motion) */}
         <Reveal>
           <div className="book-3d-wrap mx-auto w-[240px] sm:w-[300px]">
-            <img
-              src={IMG.capa}
-              alt="Capa oficial do livro Psicopata — Dinastia em Risco"
-              className="book-3d w-full h-auto shadow-[0_30px_70px_rgba(0,0,0,0.75)]"
+            <LandingImg
+              img="capa"
+              imgClassName="book-3d w-full h-auto shadow-[0_30px_70px_rgba(0,0,0,0.75)]"
               loading="lazy"
-              decoding="async"
             />
           </div>
         </Reveal>
@@ -531,12 +526,10 @@ function ConviteFinal() {
   return (
     <section id="final" data-behavior-section="convite_final" className="relative">
       <div className="relative min-h-[80vh] flex items-center justify-center">
-        <img
-          src={IMG.chaOrquideas}
-          alt="Mesa de chá elegante com orquídeas vermelhas"
+        <LandingImg
+          img="chaOrquideas"
           className="absolute inset-0 w-full h-full object-cover"
           loading="lazy"
-          decoding="async"
         />
         <div
           aria-hidden="true"
