@@ -1,7 +1,8 @@
 // Mapa dos 10 assets originais da pasta do Drive da usuária.
 // Cada imagem é resolvida primeiro do arquivo LOCAL (public/imagens, baixado
-// pelo script `npm run download:imagens`) e, na ausência dele, do ORIGINAL
-// no Google Drive (arquivos públicos, qualidade máxima, sem substitutos).
+// pelo script `npm run download:imagens`) e, na ausência dele, do PROXY no
+// backend (`/backend/v1/landing-imagem`, hook pocketbase/hooks/landing_imagem.js),
+// que busca do Drive e serve os bytes pelo próprio site.
 // Nenhum placeholder é usado em nenhuma hipótese.
 
 export interface LandingImage {
@@ -13,7 +14,12 @@ export interface LandingImage {
   alt: string
 }
 
-const D = (id: string) => `https://drive.usercontent.google.com/download?id=${id}&export=download`
+// Fallback: proxy no próprio backend (pocketbase/hooks/landing_imagem.js).
+// O hook baixa o arquivo do Drive com os mesmos IDs, valida os magic bytes,
+// cacheia em memória e serve os bytes com o Content-Type correto — o
+// navegador da visitante nunca acessa o Drive diretamente.
+const D = (id: string) =>
+  `${import.meta.env.VITE_POCKETBASE_URL}/backend/v1/landing-imagem?id=${id}`
 
 export const LANDING_IMAGES = {
   sirinHero: {
