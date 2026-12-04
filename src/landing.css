@@ -1,0 +1,73 @@
+/* Landing "Psicopata — Dinastia em Risco": utilitários próprios da página.
+   Atmosfera contínua: preto quente #100d0a, marfim #f2eadb, dourado #c6a46b,
+   borgonha discreto. Tipografia editorial: Cormorant Garamond (títulos) e
+   Manrope (corpo/navegação). */
+
+.font-editorial {
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+}
+
+.font-manrope {
+  font-family:
+    'Manrope',
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
+
+/* Entrada ao rolar: sutil, sem salto de layout */
+.rv {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 0.61, 0.36, 1),
+    transform 0.9s cubic-bezier(0.22, 0.61, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.rv-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Dourado envelhecido para textos de destaque */
+.gold-aged {
+  background: linear-gradient(115deg, #e3c893 0%, #c6a46b 45%, #9a7b45 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Livro com leve efeito tridimensional (desktop, hover) */
+.book-3d {
+  transform-style: preserve-3d;
+  transition:
+    transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1),
+    box-shadow 0.5s ease;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.65),
+    0 4px 14px rgba(0, 0, 0, 0.5);
+}
+
+@media (hover: hover) and (min-width: 640px) {
+  .book-3d:hover {
+    transform: perspective(1100px) rotateY(-9deg) rotateX(2.5deg) translateY(-4px);
+    box-shadow:
+      0 34px 80px rgba(0, 0, 0, 0.75),
+      0 6px 18px rgba(0, 0, 0, 0.55);
+  }
+}
+
+/* Movimento reduzido: sem entrada, sem 3D */
+@media (prefers-reduced-motion: reduce) {
+  .rv {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .book-3d,
+  .book-3d:hover {
+    transform: none;
+    transition: none;
+  }
+}

@@ -1,7 +1,7 @@
 /* Global styles - Theme, typography, animations and design system for Psicopata landing page */
 
-/* Webfonts limit: exactly two web font families with display=swap */
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap');
+/* Webfonts: Cormorant Garamond (títulos) + Manrope (corpo/navegação), display=swap */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -9,27 +9,25 @@
 
 @layer base {
   :root {
-    --psk-black: #090706;
-    --psk-black-brown: #160d0a;
-    --psk-wine: #390d18;
-    --psk-ruby: #721b2b;
-    --psk-gold: #b58a43;
-    --psk-gold-light: #d9b66f;
-    --psk-ivory: #e9dfcf;
+    /* Direção de arte: preto quente/café, marfim, dourado envelhecido, borgonha */
+    --psk-black: #100d0a;
+    --psk-ivory: #f2eadb;
+    --psk-gold: #c6a46b;
+    --psk-wine: #5c1a24;
 
-    --background: 24 45% 3.5%;
-    --foreground: 41 45% 88%;
-    --card: 22 43% 5.5%;
-    --card-foreground: 41 45% 88%;
-    --border: 37 36% 22%;
-    --ring: 41 72% 66%;
+    --background: 20 22% 5.5%;
+    --foreground: 41 50% 93%;
+    --card: 20 22% 7%;
+    --card-foreground: 41 50% 93%;
+    --border: 36 30% 22%;
+    --ring: 38 45% 60%;
   }
 
   html {
     scroll-behavior: smooth;
     background-color: var(--psk-black);
     color: var(--psk-ivory);
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: 'Manrope', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -58,7 +56,7 @@
   a:focus-visible,
   button:focus-visible,
   summary:focus-visible {
-    outline: 2px solid var(--psk-gold-light);
+    outline: 2px solid var(--psk-gold);
     outline-offset: 3px;
   }
 
@@ -74,9 +72,13 @@
     font-family: 'Cormorant Garamond', Georgia, serif;
   }
 
+  .font-sans {
+    font-family: 'Manrope', system-ui, sans-serif;
+  }
+
   /* Aged gold text gradient */
   .text-gold-gradient {
-    background: linear-gradient(135deg, #d9b66f 0%, #b58a43 55%, #8a6428 100%);
+    background: linear-gradient(135deg, #e0c088 0%, #c6a46b 55%, #93763f 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -84,56 +86,17 @@
 
   /* Aged gold button gradient */
   .bg-gold-gradient {
-    background: linear-gradient(135deg, #d9b66f 0%, #b58a43 100%);
+    background: linear-gradient(135deg, #e0c088 0%, #c6a46b 100%);
   }
 
   /* Soft gold button glow */
   .gold-glow {
-    box-shadow: 0 0 24px rgba(181, 138, 67, 0.3);
+    box-shadow: 0 0 24px rgba(198, 164, 107, 0.28);
   }
 
   .gold-glow:hover,
   .gold-glow:focus {
-    box-shadow: 0 0 34px rgba(217, 182, 111, 0.45);
-  }
-
-  /* Subtle gold sheen on hover */
-  .gold-sheen {
-    position: relative;
-    overflow: hidden;
-  }
-
-  .gold-sheen::after {
-    content: '';
-    position: absolute;
-    top: -50%;
-    left: -100%;
-    width: 200%;
-    height: 200%;
-    background: linear-gradient(
-      60deg,
-      rgba(255, 255, 255, 0) 20%,
-      rgba(255, 255, 255, 0.32) 50%,
-      rgba(255, 255, 255, 0) 80%
-    );
-    transform: rotate(25deg);
-    transition: transform 0.7s ease;
-    pointer-events: none;
-  }
-
-  .gold-sheen:hover::after {
-    transform: translate(100%, 100%) rotate(25deg);
-  }
-
-  /* Gold divider line */
-  .gold-divider-line {
-    height: 1px;
-    background: linear-gradient(
-      90deg,
-      rgba(181, 138, 67, 0) 0%,
-      rgba(217, 182, 111, 0.8) 50%,
-      rgba(181, 138, 67, 0) 100%
-    );
+    box-shadow: 0 0 34px rgba(224, 192, 136, 0.42);
   }
 
   /* Native details summary custom marker removal */
@@ -158,6 +121,24 @@
     opacity: 1;
     transform: none;
   }
+
+  /* Livro: leve efeito tridimensional ao passar o mouse */
+  .book-3d-wrap {
+    perspective: 1100px;
+  }
+
+  .book-3d {
+    border-radius: 3px;
+    transform: rotateY(-14deg) rotateX(2deg);
+    transition: transform 0.6s ease;
+    box-shadow:
+      8px 0 0 -4px rgba(16, 13, 10, 0.9),
+      0 30px 70px rgba(0, 0, 0, 0.75);
+  }
+
+  .book-3d-wrap:hover .book-3d:not(:active) {
+    transform: rotateY(0deg) rotateX(0deg) translateY(-6px);
+  }
 }
 
 /* Animations respecting prefers-reduced-motion */
@@ -174,5 +155,9 @@
   .reveal {
     opacity: 1;
     transform: none;
+  }
+
+  .book-3d {
+    transform: none !important;
   }
 }
