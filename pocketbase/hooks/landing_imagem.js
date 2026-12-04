@@ -3,10 +3,15 @@
 //
 // A pasta public/imagens não pode ser preenchida neste ambiente (escrita de
 // binários bloqueada) e links diretos do Google Drive não carregam no
-// navegador da visitante. Este hook é a fonte das imagens: baixa o arquivo do
-// Drive, valida os magic bytes e devolve os bytes com o Content-Type correto,
-// servidos pelo próprio backend. Sem cache: o store do app não aceitou a gravação
-// (erro "Cannot convert undefined or null to object"), então cada request baixa do Drive.
+// navegador da visitante. Este hook é a fonte das imagens.
+//
+// Fluxo (desde 0.0.38): primeiro procura a imagem na collection
+// landing_image_cache (migration 0005, campo file "arquivo"). Hit: serve os
+// bytes direto do banco, sem nenhuma chamada ao Drive (~1,5s economizados por
+// request). Miss: baixa do Drive, valida magic bytes, grava o registro no
+// cache (falha de gravação é tolerada — a resposta nunca quebra por causa do
+// cache) e serve. O cache antigo via $app.store não existe mais (limitação da
+// JSVM: "Cannot convert undefined or null to object" — não usar para isso).
 //
 // IMPORTANTE (escopo do JSVM): nenhum símbolo top-level é referenciado dentro
 // do callback — todo o estado (mapa de imagens, cache) vive no próprio handler.
@@ -36,7 +41,54 @@ routerAdd('GET', '/backend/v1/landing-imagem', (c) => {
     throw new NotFoundError('imagem não encontrada')
   }
 
-  // 1) Drive: baixa o arquivo.
+  // 1) Cache: serve direto do banco quando o registro existe.
+  try {
+    let rec = null
+    try {
+      rec = $app.findFirstRecordByFilter('landing_image_cache', 'chave = "' + name + '"')
+    } catch (_) {
+      rec = null
+    }
+    if (rec) {
+      const filename = rec.getString('arquivo')
+      if (filename) {
+        let bytes = null
+        let fsys = null
+        let reader = null
+        try {
+          fsys = $app.newFilesystem()
+          reader = fsys.getReader(rec.baseFilesPath() + '/' + filename)
+          bytes = toBytes(reader)
+        } finally {
+          try {
+            if (reader) reader.close()
+          } catch (_) {}
+          try {
+            if (fsys) fsys.close()
+          } catch (_) {}
+        }
+        if (bytes && bytes.length) {
+          console.log('landing-imagem cache-hit ' + name + ' bytes=' + bytes.length)
+          try {
+            c.response().header().set('Cache-Control', 'public, max-age=604800, immutable')
+          } catch (_) {}
+          return c.blob(200, rec.getString('content_type'), bytes)
+        }
+        console.log('landing-imagem cache read vazia name=' + name + ' — cai no miss')
+      }
+    }
+  } catch (cacheErr) {
+    console.log(
+      'landing-imagem cache read exception name=' +
+        name +
+        ' err=' +
+        (cacheErr && cacheErr.message ? cacheErr.message : String(cacheErr)),
+    )
+  }
+
+  console.log('landing-imagem cache-miss ' + name)
+
+  // 2) Miss: baixa do Drive.
   let bytes = null
   try {
     const res = $http.send({
@@ -50,7 +102,8 @@ routerAdd('GET', '/backend/v1/landing-imagem', (c) => {
       console.log(`landing-imagem drive fetch failed name=${name} status=${status}`)
       throw new NotFoundError('imagem indisponível')
     }
-    // Array de números simples: formato aceito por c.blob no JSVM.
+    // Array de números simples: formato aceito por c.blob e por
+    // $filesystem.fileFromBytes no JSVM.
     bytes = Array.from(res.body)
   } catch (fetchErr) {
     if (fetchErr instanceof NotFoundError) throw fetchErr
@@ -108,8 +161,33 @@ routerAdd('GET', '/backend/v1/landing-imagem', (c) => {
     throw new NotFoundError('imagem indisponível')
   }
 
+  // 4) Grava o registro no cache (tolerante: falha não quebra a resposta).
+  try {
+    const ext =
+      contentType === 'image/jpeg' ? '.jpg' : contentType === 'image/png' ? '.png' : '.webp'
+    const col = $app.findCollectionByNameOrId('landing_image_cache')
+    const rec = new Record(col)
+    rec.set('chave', name)
+    rec.set('arquivo', $filesystem.fileFromBytes(bytes, name + ext))
+    rec.set('content_type', contentType)
+    rec.set('size', bytes.length)
+    $app.save(rec)
+    console.log('landing-imagem cache-stored name=' + name + ' bytes=' + bytes.length)
+  } catch (storeErr) {
+    console.log(
+      'landing-imagem cache write exception name=' +
+        name +
+        ' err=' +
+        (storeErr && storeErr.message ? storeErr.message : String(storeErr)),
+    )
+  }
+
   console.log(`landing-imagem served name=${name} bytes=${bytes.length} type=${contentType}`)
 
-  // 4) Serve os bytes: c.blob(status, contentType, bytes).
+  // 5) Serve os bytes: c.blob(status, contentType, bytes). Cache-Control
+  // reduz inclusive os hits no banco em recargas do navegador.
+  try {
+    c.response().header().set('Cache-Control', 'public, max-age=604800, immutable')
+  } catch (_) {}
   return c.blob(200, contentType, bytes)
 })
