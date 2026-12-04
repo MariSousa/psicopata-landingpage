@@ -51,13 +51,13 @@ function Hero() {
     <section
       id="sirin"
       data-behavior-section="hero_sirin"
-      className="relative min-h-dvh flex items-end sm:items-center"
+      className="relative min-h-dvh flex items-end sm:items-center overflow-hidden"
     >
-      {/* Foto de Sirin à direita, bordas dissolvidas */}
-      <div className="absolute inset-y-0 right-0 w-full sm:w-[58%] lg:w-[52%]">
+      {/* Foto de Sirin à direita, bordas dissolvidas — contida no próprio hero */}
+      <div className="absolute inset-y-0 right-0 w-full sm:w-[58%] lg:w-[52%] overflow-hidden">
         <LandingImg
           img="sirinHero"
-          className="absolute inset-0 w-full h-full object-cover object-top"
+          imgClassName="absolute inset-0 w-full h-full object-cover object-top"
           style={{
             maskImage:
               'linear-gradient(to left, black 55%, transparent 96%), linear-gradient(to top, black 70%, transparent 100%)',
@@ -166,10 +166,10 @@ function InicioHistoria() {
 function PanoramicaHotel() {
   return (
     <section data-behavior-section="panoramica_golden_teak" className="relative">
-      <figure className="relative overflow-hidden w-full" style={{ aspectRatio: '21/9' }}>
+      <figure className="relative overflow-hidden w-full aspect-[4/3] sm:aspect-[21/9]">
         <LandingImg
           img="lobby"
-          className="absolute inset-0 w-full h-full object-cover"
+          imgClassName="absolute inset-0 w-full h-full object-cover"
           style={{ objectPosition: 'center 40%' }}
         />
         <div
@@ -207,13 +207,13 @@ function GaleriaHotel() {
         {/* Linha 1: corredor panorâmico */}
         <Reveal>
           <figure className="relative mb-6 sm:mb-10">
-            <figure className="relative overflow-hidden" style={{ aspectRatio: '16/7' }}>
+            <div className="relative overflow-hidden aspect-[4/3] sm:aspect-[16/7]">
               <LandingImg
                 img="corredorTemplo"
-                className="absolute inset-0 w-full h-full object-cover"
+                imgClassName="absolute inset-0 w-full h-full object-cover"
                 style={{ objectPosition: 'center 55%' }}
               />
-            </figure>
+            </div>
             <figcaption className="absolute bottom-5 left-6 sm:bottom-8 sm:left-10 font-serif italic text-[19px] sm:text-[27px] text-[#f2eadb] drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
               {legendas[0]}
             </figcaption>
@@ -224,10 +224,10 @@ function GaleriaHotel() {
         <div className="grid grid-cols-1 sm:grid-cols-[1.5fr_1fr] gap-6 sm:gap-10 items-end">
           <Reveal>
             <figure className="relative">
-              <div className="relative overflow-hidden" style={{ aspectRatio: '4/3' }}>
+              <div className="relative overflow-hidden aspect-[4/3]">
                 <LandingImg
                   img="escritorio"
-                  className="absolute inset-0 w-full h-full object-cover"
+                  imgClassName="absolute inset-0 w-full h-full object-cover"
                 />
               </div>
               <figcaption className="absolute bottom-4 left-5 sm:bottom-6 sm:left-7 font-serif italic text-[17px] sm:text-[24px] text-[#f2eadb] drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
@@ -237,10 +237,10 @@ function GaleriaHotel() {
           </Reveal>
           <Reveal delay={140}>
             <figure className="relative">
-              <div className="relative overflow-hidden" style={{ aspectRatio: '3/4' }}>
+              <div className="relative overflow-hidden aspect-[4/3] sm:aspect-[3/4]">
                 <LandingImg
                   img="livroHospedes"
-                  className="absolute inset-0 w-full h-full object-cover"
+                  imgClassName="absolute inset-0 w-full h-full object-cover"
                 />
               </div>
               <figcaption className="absolute bottom-4 left-5 sm:bottom-6 sm:left-7 font-serif italic text-[17px] sm:text-[24px] text-[#f2eadb] drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
@@ -267,8 +267,11 @@ function DocumentosSegredos() {
     <section data-behavior-section="documentos_segredos" className="relative py-24 sm:py-36">
       <div className="max-w-[1200px] mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-10 lg:gap-16 items-center">
         <Reveal>
-          <figure className="relative overflow-hidden" style={{ aspectRatio: '4/3' }}>
-            <LandingImg img="documentos" className="absolute inset-0 w-full h-full object-cover" />
+          <figure className="relative overflow-hidden aspect-[4/3]">
+            <LandingImg
+              img="documentos"
+              imgClassName="absolute inset-0 w-full h-full object-cover"
+            />
           </figure>
         </Reveal>
         <div>
@@ -313,10 +316,10 @@ function PausaChuva() {
   return (
     <section data-behavior-section="pausa_chuva" className="relative">
       <div className="relative grid grid-cols-1 lg:grid-cols-2 items-center">
-        <figure className="relative overflow-hidden" style={{ aspectRatio: '4/5' }}>
+        <figure className="relative overflow-hidden aspect-[4/3] sm:aspect-[4/5]">
           <LandingImg
             img="sirinJanela"
-            className="absolute inset-0 w-full h-full object-cover"
+            imgClassName="absolute inset-0 w-full h-full object-cover"
             style={{ objectPosition: 'center 30%' }}
           />
         </figure>
@@ -347,10 +350,10 @@ function PausaChuva() {
 function ChegadaCarter() {
   return (
     <section data-behavior-section="chegada_carter" className="relative">
-      <div className="absolute inset-0">
+      <div className="absolute inset-0 overflow-hidden">
         <LandingImg
           img="chegadaCarter"
-          className="absolute inset-0 w-full h-full object-cover"
+          imgClassName="absolute inset-0 w-full h-full object-cover"
           loading="lazy"
         />
         <div
@@ -525,10 +528,10 @@ function RevelacaoLivro() {
 function ConviteFinal() {
   return (
     <section id="final" data-behavior-section="convite_final" className="relative">
-      <div className="relative min-h-[80vh] flex items-center justify-center">
+      <div className="relative min-h-[80vh] flex items-center justify-center overflow-hidden">
         <LandingImg
           img="chaOrquideas"
-          className="absolute inset-0 w-full h-full object-cover"
+          imgClassName="absolute inset-0 w-full h-full object-cover"
           loading="lazy"
         />
         <div
