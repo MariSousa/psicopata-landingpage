@@ -49,9 +49,9 @@ export const LANDING_IMAGES = {
     alt: 'Corredor vintage com livro de hóspedes aberto',
   },
   sirinJanela: {
-    local: '/imagens/mulher-contemplativa-janela-chuvosa.webp',
+    local: D('sirinJanela'),
     drive: D('sirinJanela'),
-    alt: 'Sirin contemplativa diante de uma janela chuvosa',
+    alt: 'Sirin em retrato régio sob luz dourada',
   },
   documentos: {
     local: '/imagens/documentos-segredos-lamparina.webp',

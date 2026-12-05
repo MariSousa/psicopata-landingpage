@@ -23,7 +23,7 @@ routerAdd('GET', '/backend/v1/landing-imagem', (c) => {
     corredorTemplo: '1GKXZFH1kbyP2jEbumxlrnatk_vHxx6u_',
     escritorio: '1BsMHqvxPfM9wTZ_uf8dYu5MQ6zdEMNAC',
     livroHospedes: '1c-sB-NFa8pmoPet4648EduFgspmXca5u',
-    sirinJanela: '1_9mitNgu3EhzYD_kV6oWoW4gvkxtc_9k',
+    sirinJanela: '1z6YavpATz7UyHjF4FP9GxAtpOxm5yDvB',
     documentos: '1Qklz2fIg-mJumUFJonrZudjV6hwP3YfZ',
     chegadaCarter: '1V53dZjWEpQbiOggaGhRwGSiIi8HAjT4d',
     chaOrquideas: '1eajmpngOgxzGMTRs7s66HOmeBpWqjVVr',
