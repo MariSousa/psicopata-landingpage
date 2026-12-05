@@ -80,45 +80,46 @@ export function DocumentosSegredos() {
 
 export function PausaChuva() {
   return (
-    <section id="pausa" data-behavior-section="pausa_chuva" className="relative py-10 sm:py-16">
-      <div className="relative max-w-[1080px] mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-8 lg:gap-14 items-center">
-        <div className="px-1 sm:pl-6 order-2 lg:order-1">
-          <Reveal>
-            <p className="font-sans text-[10px] sm:text-[11px] tracking-[0.3em] uppercase text-[#c6a46b]/85">
-              Entre uma chegada e outra
-            </p>
-          </Reveal>
-          <Reveal delay={120}>
-            <h2 className="mt-5 font-serif text-[30px] leading-[1.12] sm:text-[46px] text-[#f2eadb]">
-              Gosto de olhar <em className="italic text-[#c6a46b]">rostos.</em>
-            </h2>
-          </Reveal>
-          <Reveal delay={240}>
-            <p className="mt-7 font-sans text-[14px] sm:text-[15px] leading-[1.85] text-[#f2eadb]/75 max-w-[430px]">
-              A chuva ajuda. As pessoas esquecem que estão sendo observadas.
-            </p>
-          </Reveal>
+    <section
+      id="pausa"
+      data-behavior-section="pausa_chuva"
+      className="relative w-full min-h-[560px] sm:min-h-[680px] overflow-hidden"
+    >
+      {/* Fotografia em tela cheia */}
+      <FadedImage
+        img="sirinJanela"
+        className="absolute inset-0"
+        position="68% 30%"
+        fade="none"
+        parallax={18}
+        overlay={
+          'linear-gradient(to right, rgba(16,13,10,0.96) 0%, rgba(16,13,10,0.84) 30%, rgba(16,13,10,0.48) 58%, rgba(16,13,10,0.08) 100%), linear-gradient(to bottom, rgba(16,13,10,0.12) 0%, transparent 25%, transparent 75%, rgba(16,13,10,0.45) 100%)'
+        }
+      />
+
+      {/* Texto sobre a fotografia */}
+      <div className="relative z-10 flex min-h-[560px] sm:min-h-[680px] items-center">
+        <div className="w-full max-w-[1080px] mx-auto px-6 sm:px-8 py-20">
+          <div className="max-w-[510px]">
+            <Reveal>
+              <p className="font-sans text-[10px] sm:text-[11px] tracking-[0.3em] uppercase text-[#c6a46b]/90">
+                Entre uma chegada e outra
+              </p>
+            </Reveal>
+
+            <Reveal delay={120}>
+              <h2 className="mt-5 font-serif text-[34px] leading-[1.12] sm:text-[50px] text-[#f2eadb]">
+                Gosto de olhar <em className="italic text-[#c6a46b]">rostos.</em>
+              </h2>
+            </Reveal>
+
+            <Reveal delay={240}>
+              <p className="mt-7 font-sans text-[14px] sm:text-[15px] leading-[1.85] text-[#f2eadb]/85 max-w-[400px]">
+                A chuva ajuda. As pessoas esquecem que estão sendo observadas.
+              </p>
+            </Reveal>
+          </div>
         </div>
-        <Reveal delay={120} className="order-1 lg:order-2 lg:translate-y-8">
-          <figure className="relative aspect-[4/3] sm:aspect-[3/3.6]">
-            <FadedImage
-              img="sirinJanela"
-              className="absolute inset-0"
-              position="center 30%"
-              fade="none"
-              parallax={20}
-              imgStyle={{
-                maskImage:
-                  'radial-gradient(115% 110% at 55% 45%, black 38%, rgba(0,0,0,0.5) 66%, transparent 90%)',
-                WebkitMaskImage:
-                  'radial-gradient(115% 110% at 55% 45%, black 38%, rgba(0,0,0,0.5) 66%, transparent 90%)',
-              }}
-              overlay={
-                'radial-gradient(circle at 55% 45%, transparent 42%, rgba(16,13,10,0.4) 80%)'
-              }
-            />
-          </figure>
-        </Reveal>
       </div>
     </section>
   )
