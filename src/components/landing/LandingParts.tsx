@@ -1,7 +1,7 @@
 // Componentes de UI da nova landing "Psicopata — Dinastia em Risco".
 // Atmosfera contínua: preto quente #100d0a, marfim #f2eadb, dourado #c6a46b, borgonha #5c1a24.
 // Sem cartões genéricos nem divisórias rígidas — degradês fundem tudo.
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import type { MotionProps } from 'framer-motion'
 import { registerBehaviorButton, trackBehaviorButtonClick } from '@/lib/behaviorTracking'
@@ -95,94 +95,6 @@ export function TrackedButton({
     >
       {children}
     </a>
-  )
-}
-
-/* ————————————————————— Cabeçalho discreto com âncoras e menu mobile ————————————————————— */
-
-export function SiteHeader() {
-  const [open, setOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
-  const links = [
-    { href: '#sirin', label: 'Sirin' },
-    { href: '#a-historia', label: 'A história' },
-    { href: '#o-livro', label: 'O livro' },
-  ]
-
-  return (
-    <header
-      className={`fixed top-0 inset-x-0 z-40 transition-colors duration-500 ${
-        scrolled ? 'bg-[#100d0a]/90 backdrop-blur-sm' : 'bg-transparent'
-      }`}
-    >
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-[60px] flex items-center justify-between">
-        <a href="#inicio" className="flex items-center gap-3 group">
-          <span className="w-8 h-8 rounded-full border border-[#c6a46b]/70 flex items-center justify-center font-serif text-[15px] text-[#c6a46b] group-hover:bg-[#c6a46b]/10 transition-colors">
-            S
-          </span>
-          <span className="flex flex-col leading-none">
-            <span className="font-sans text-[13px] tracking-[0.3em] text-[#f2eadb]">PSICOPATA</span>
-            <span className="font-sans text-[8px] tracking-[0.34em] text-[#c6a46b]/80 mt-1">
-              UMA HISTÓRIA DE SIRIN
-            </span>
-          </span>
-        </a>
-
-        {/* Desktop links */}
-        <nav aria-label="Navegação principal" className="hidden sm:flex items-center gap-8">
-          {links.map((l) => (
-            <a
-              key={l.href}
-              href={l.href}
-              className="font-sans text-[12px] tracking-[0.22em] uppercase text-[#f2eadb]/70 hover:text-[#c6a46b] transition-colors"
-            >
-              {l.label}
-            </a>
-          ))}
-        </nav>
-
-        {/* Mobile: menu compacto */}
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls="menu-mobile"
-          aria-label={open ? 'Fechar menu' : 'Abrir menu'}
-          onClick={() => setOpen((v) => !v)}
-          className="sm:hidden w-10 h-10 flex flex-col items-center justify-center gap-[5px]"
-        >
-          <span
-            className={`block w-5 h-px bg-[#f2eadb] transition-transform duration-300 ${open ? 'translate-y-[3px] rotate-45' : ''}`}
-          />
-          <span
-            className={`block w-5 h-px bg-[#f2eadb] transition-transform duration-300 ${open ? '-translate-y-[3px] -rotate-45' : ''}`}
-          />
-        </button>
-      </div>
-
-      <div
-        id="menu-mobile"
-        hidden={!open}
-        className="sm:hidden bg-[#100d0a]/95 backdrop-blur-md border-t border-[#c6a46b]/15 px-6 py-4 flex flex-col gap-4"
-      >
-        {links.map((l) => (
-          <a
-            key={l.href}
-            href={l.href}
-            onClick={() => setOpen(false)}
-            className="font-sans text-[13px] tracking-[0.22em] uppercase text-[#f2eadb]/80 hover:text-[#c6a46b] transition-colors"
-          >
-            {l.label}
-          </a>
-        ))}
-      </div>
-    </header>
   )
 }
 

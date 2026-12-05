@@ -41,12 +41,7 @@ import { useEffect } from 'react'
 import { trackPageView } from '@/lib/tracking'
 import { initBehaviorTracking } from '@/lib/behaviorTracking'
 import { LandingImg } from '@/components/landing/LandingImg'
-import {
-  Reveal,
-  TrackedButton,
-  SiteHeader,
-  ReadingProgress,
-} from '@/components/landing/LandingParts'
+import { Reveal, TrackedButton, ReadingProgress } from '@/components/landing/LandingParts'
 import { SirinHeroScene } from '@/components/landing/SirinHeroScene'
 import {
   DocumentosSegredos,
@@ -68,7 +63,6 @@ export default function Index() {
   return (
     <div id="inicio" className="relative bg-[#100d0a] text-[#f2eadb] overflow-x-clip">
       <ReadingProgress />
-      <SiteHeader />
 
       <main>
         <Hero />
@@ -97,7 +91,7 @@ function Hero() {
       <SirinHeroScene />
 
       <div className="relative z-10 min-h-dvh flex items-end sm:items-center">
-        <div className="w-full max-w-[1200px] mx-auto px-5 sm:px-8 pb-14 sm:pb-24 pt-32 sm:pt-32">
+        <div className="w-full max-w-[1200px] mx-auto px-5 sm:px-8 pb-14 sm:pb-24">
           <div className="max-w-[560px]">
             <Reveal>
               <p className="font-sans text-[10px] sm:text-[11px] tracking-[0.3em] uppercase text-[#c6a46b]">
