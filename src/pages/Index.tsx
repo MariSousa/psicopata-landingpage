@@ -46,8 +46,8 @@ import {
   TrackedButton,
   SiteHeader,
   ReadingProgress,
-  FadedImage,
 } from '@/components/landing/LandingParts'
+import { SirinHeroScene } from '@/components/landing/SirinHeroScene'
 import {
   DocumentosSegredos,
   PausaChuva,
@@ -92,29 +92,9 @@ export default function Index() {
 function Hero() {
   return (
     <section id="sirin" data-behavior-section="hero_sirin" className="relative overflow-hidden">
-      {/* Mobile: foto ocupa a metade inferior, dissolvendo para cima e para os
-          lados — o título senta SOBRE a imagem (sobreposição real). Desktop:
-          foto à direita (58%), texto à esquerda como na mesma leitura. */}
-      <div className="absolute inset-x-0 bottom-0 h-[62%] sm:inset-y-0 sm:left-auto sm:right-0 sm:h-full sm:w-[58%] lg:w-[52%]">
-        <FadedImage
-          img="sirinHero"
-          className="absolute inset-0"
-          position="center top"
-          parallax={26}
-          priority
-          imgStyle={{
-            maskImage:
-              'radial-gradient(120% 105% at 50% 30%, black 42%, rgba(0,0,0,0.55) 70%, transparent 94%), linear-gradient(to top, black 55%, transparent 100%)',
-            WebkitMaskImage:
-              'radial-gradient(120% 105% at 50% 30%, black 42%, rgba(0,0,0,0.55) 70%, transparent 94%), linear-gradient(to top, black 55%, transparent 100%)',
-            maskComposite: 'intersect',
-            WebkitMaskComposite: 'source-in',
-          }}
-          overlay={
-            'linear-gradient(to right, #100d0a 10%, rgba(16,13,10,0.5) 42%, rgba(16,13,10,0) 68%), linear-gradient(to bottom, rgba(16,13,10,0.4) 0%, rgba(16,13,10,0) 22%, rgba(16,13,10,0) 62%, #100d0a 100%)'
-          }
-        />
-      </div>
+      {/* Uma única cena fotográfica (ver SirinHeroScene): mobile ocupa o hero
+          inteiro e se funde no fundo; desktop ocupa a metade direita. */}
+      <SirinHeroScene />
 
       <div className="relative z-10 min-h-dvh flex items-end sm:items-center">
         <div className="w-full max-w-[1200px] mx-auto px-5 sm:px-8 pb-14 sm:pb-24 pt-32 sm:pt-32">
