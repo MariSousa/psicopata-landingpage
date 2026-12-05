@@ -8,7 +8,9 @@ import { FadedImage } from '@/components/landing/LandingParts'
 
 // Degradê de leitura: esquerda opaca → direita transparente; base funde com o carvão.
 const READING_OVERLAY = [
-  'linear-gradient(to top, #100d0a 0%, rgba(16,13,10,0.7) 28%, rgba(16,13,10,0) 55%)',
+  // Dissolve a imagem gradualmente até o fundo escuro, na base do hero.
+  'linear-gradient(to bottom, rgba(16,13,10,0) 48%, rgba(16,13,10,0.22) 64%, rgba(16,13,10,0.58) 82%, #100d0a 100%)',
+  // Mantém o contraste do texto à esquerda.
   'linear-gradient(to right, #100d0a 0%, rgba(16,13,10,0.88) 32%, rgba(16,13,10,0.35) 62%, rgba(16,13,10,0) 100%)',
 ].join(', ')
 
