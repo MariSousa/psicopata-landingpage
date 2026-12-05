@@ -144,19 +144,15 @@
   }
 }
 
-/* Acabamento editorial da landing: uma atmosfera contínua entre as cenas. */
+/* Fundo editorial: carvão com textura sutil */
 #inicio {
-  background-color: var(--psk-black);
+  background-color: #100d0a;
   background-image:
-    radial-gradient(ellipse 78% 24% at 78% 8%, rgba(142, 101, 49, 0.1), transparent 76%),
-    linear-gradient(180deg, rgba(16, 13, 10, 0.92), rgba(16, 13, 10, 0.965)),
-    url('/imagens/lobby-luxuoso-golden-teak.webp');
-  background-position:
-    center top,
-    center top,
-    center top;
-  background-size: auto, auto, cover;
-  background-attachment: fixed, fixed, fixed;
+    radial-gradient(ellipse at 50% 0%, rgba(92, 55, 39, 0.12), transparent 65%),
+    radial-gradient(ellipse at 50% 100%, rgba(65, 35, 29, 0.08), transparent 60%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-attachment: scroll;
 }
 
 #inicio > header > div:first-child {
