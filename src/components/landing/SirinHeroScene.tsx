@@ -22,9 +22,13 @@ export function SirinHeroScene() {
         img="sirinHero"
         fade="none"
         className="absolute inset-0"
-        position="center top"
-        parallax={26}
+        position="center bottom"
         priority
+        imgStyle={{
+          objectFit: 'contain',
+          filter: 'brightness(0.72) contrast(0.82) saturate(0.9)',
+          opacity: 0.84,
+        }}
       />
     </div>
   )
