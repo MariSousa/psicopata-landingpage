@@ -18,7 +18,7 @@
 
 routerAdd('GET', '/backend/v1/landing-imagem', (c) => {
   const IMAGES = {
-    sirinHero: '1kUhRYely86QZYlmdIXubT89laigW1ZQO',
+    sirinHero: '1s8q6zh7Y7n82y0IVzVGzeMXwu6x0PBc9',
     lobby: '1y1U_PX3uEGFsvZcEZjyJeFkJUCTW4GSl',
     corredorTemplo: '1GKXZFH1kbyP2jEbumxlrnatk_vHxx6u_',
     escritorio: '1BsMHqvxPfM9wTZ_uf8dYu5MQ6zdEMNAC',
