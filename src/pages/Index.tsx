@@ -92,8 +92,8 @@ export default function Index() {
 function Hero() {
   return (
     <section id="sirin" data-behavior-section="hero_sirin" className="relative overflow-hidden">
-      {/* Uma única cena fotográfica (ver SirinHeroScene): mobile ocupa o hero
-          inteiro e se funde no fundo; desktop ocupa a metade direita. */}
+      {/* Uma única composição de fundo (ver SirinHeroScene): a foto cobre a
+          seção inteira e o texto fica sobre ela na coluna esquerda. */}
       <SirinHeroScene />
 
       <div className="relative z-10 min-h-dvh flex items-end sm:items-center">
