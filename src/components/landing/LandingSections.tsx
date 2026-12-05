@@ -93,7 +93,7 @@ export function PausaChuva() {
         fade="none"
         parallax={18}
         overlay={
-          'linear-gradient(to right, rgba(16,13,10,0.96) 0%, rgba(16,13,10,0.84) 30%, rgba(16,13,10,0.48) 58%, rgba(16,13,10,0.08) 100%), linear-gradient(to bottom, rgba(16,13,10,0.12) 0%, transparent 25%, transparent 75%, rgba(16,13,10,0.45) 100%)'
+          'linear-gradient(to bottom, #100d0a 0%, rgba(16,13,10,0.88) 7%, rgba(16,13,10,0.38) 19%, transparent 32%, transparent 70%, rgba(16,13,10,0.38) 82%, rgba(16,13,10,0.88) 93%, #100d0a 100%), linear-gradient(to right, rgba(16,13,10,0.96) 0%, rgba(16,13,10,0.84) 30%, rgba(16,13,10,0.48) 58%, rgba(16,13,10,0.08) 100%)'
         }
       />
 
