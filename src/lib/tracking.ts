@@ -150,6 +150,8 @@ export function trackPageView(): void {
     const endpoint = `${backendBase}/backend/v1/ads-event`
     fetch(endpoint, {
       method: 'POST',
+      // keepalive: o envio termina mesmo se a aba navegar para a Amazon.
+      keepalive: true,
       headers: {
         'Content-Type': 'application/json',
       },
@@ -232,6 +234,8 @@ export function trackAmazonOutboundClick(): void {
     const endpoint = `${backendBase}/backend/v1/ads-event`
     fetch(endpoint, {
       method: 'POST',
+      // keepalive: o envio termina mesmo se a aba navegar para a Amazon.
+      keepalive: true,
       headers: {
         'Content-Type': 'application/json',
       },
