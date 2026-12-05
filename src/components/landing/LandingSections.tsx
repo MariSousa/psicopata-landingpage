@@ -78,6 +78,17 @@ export function DocumentosSegredos() {
 
 /* ———————————————————— 7. Pausa: Sirin na janela (imagem à direita) ———————————————————— */
 
+const PAUSA_READING_OVERLAY = [
+  // Integra a parte inferior da fotografia ao fundo escuro.
+  'linear-gradient(to bottom, rgba(16,13,10,0) 48%, rgba(16,13,10,0.22) 64%, rgba(16,13,10,0.58) 82%, #100d0a 100%)',
+  // Mantém o contraste do texto à esquerda.
+  'linear-gradient(to right, #100d0a 0%, rgba(16,13,10,0.88) 32%, rgba(16,13,10,0.35) 62%, rgba(16,13,10,0) 100%)',
+].join(', ')
+
+// Dissolve a cena nas extremidades superior e inferior.
+const PAUSA_SCENE_FADE =
+  'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.25) 7%, rgba(0,0,0,0.72) 17%, #000 28%, #000 68%, rgba(0,0,0,0.72) 80%, rgba(0,0,0,0.25) 93%, transparent 100%)'
+
 export function PausaChuva() {
   return (
     <section
@@ -85,17 +96,25 @@ export function PausaChuva() {
       data-behavior-section="pausa_chuva"
       className="relative w-full min-h-[560px] sm:min-h-[680px] overflow-hidden"
     >
-      {/* Fotografia em tela cheia */}
-      <FadedImage
-        img="sirinJanela"
-        className="absolute inset-0"
-        position="68% 30%"
-        fade="none"
-        parallax={18}
-        overlay={
-          'linear-gradient(to bottom, #000 0%, #000 68%, rgba(0,0,0,0.72) 80%, rgba(0,0,0,0.25) 93%, transparent 100%)'
-        }
-      />
+      {/* Cena completa com máscara de dissolução */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          maskImage: PAUSA_SCENE_FADE,
+          WebkitMaskImage: PAUSA_SCENE_FADE,
+        }}
+      >
+        <FadedImage
+          img="sirinJanela"
+          fade="none"
+          className="absolute inset-0"
+          position="68% 30%"
+          parallax={18}
+          imgStyle={{ objectFit: 'cover' }}
+          overlay={PAUSA_READING_OVERLAY}
+        />
+      </div>
 
       {/* Texto sobre a fotografia */}
       <div className="relative z-10 flex min-h-[560px] sm:min-h-[680px] items-center">
