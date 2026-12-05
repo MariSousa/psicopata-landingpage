@@ -21,10 +21,12 @@ const D = (name: string) =>
   `${import.meta.env.VITE_POCKETBASE_URL}/backend/v1/landing-imagem?name=${name}`
 
 export const LANDING_IMAGES = {
+  // Hero: aponta direto para o proxy (fileId novo do Drive). O arquivo local
+  // antigo em public/imagens não é mais usado pelo hero.
   sirinHero: {
-    local: '/imagens/elegancia-sob-a-chuva-noturna.webp',
+    local: D('sirinHero'),
     drive: D('sirinHero'),
-    alt: 'Sirin Wongsakul, elegante sob a chuva noturna em Chiang Rai',
+    alt: 'Mulher elegante sentada em poltrona de couro escuro, de vestido preto e xale borgonha',
   },
   lobby: {
     local: '/imagens/lobby-luxuoso-golden-teak.webp',
