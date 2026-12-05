@@ -86,8 +86,9 @@ const PAUSA_READING_OVERLAY = [
 ].join(', ')
 
 // Dissolve a cena nas extremidades superior e inferior.
+
 const PAUSA_SCENE_FADE =
-  'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.25) 7%, rgba(0,0,0,0.72) 17%, #000 28%, #000 68%, rgba(0,0,0,0.72) 80%, rgba(0,0,0,0.25) 93%, transparent 100%)'
+  'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.18) 4%, rgba(0,0,0,0.55) 10%, rgba(0,0,0,0.88) 17%, #000 25%, #000 68%, rgba(0,0,0,0.72) 80%, rgba(0,0,0,0.25) 93%, transparent 100%)'
 
 export function PausaChuva() {
   return (
