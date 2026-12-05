@@ -1,58 +1,20 @@
-// Composição da landing Psicopata — blueprint 1:1 da referência mobile
-// (src/assets/screen-web-psicopata-77380.webp). Seções 1 a 5.
-//
-// MAPEAMENTO DA REFERÊNCIA (topo → base, mobile 375px):
-//  1. HERO           — foto vertical de Sirin ocupando ~65% inferior da tela,
-//                     diluída do centro para baixo; título "Você está em boas
-//                     mãos." em 3 linhas SOBRE a foto (sobreposição real),
-//                     texto em marfim com "boas mãos." em dourado itálico;
-//                     kicker dourado pequeno acima; botão dourado sólido
-//                     estreito à esquerda, colado na base.
-//  2. SEQUÊNCIA DE   — bloco de texto central-alinhado ("Toda família guarda
-//     TEXTO            uma versão da verdade." + parágrafo + citação "Onze
-//                      minutos." em dourado) SEM imagem.
-//  3–5. GOLDEN TEAK   — QUATRO ATOS (GoldenTeakAtos.tsx, reformulação 2026-12):
-//                     I A fachada (corredor/templo, panorâmica 21/9, acolhimento)
-//                     II A hospitalidade (lobby, formalidade discreta)
-//                     III O que não se vê (escritório, primeiros sinais)
-//                     IV A outra face (livro de hóspedes, contraste sombrio)
-//                     Sem galeria/cartões: máscaras, parallax, composição
-//                     assimétrica; rastreamento data-behavior-* preservado.
-//  6. DOCUMENTOS     — foto de documentos/lamparina à ESQUERDA (~60%), texto
-//                     à direita alinhado à esquerda; título grande, citação
-//                     dourada com filete borgonha.
-//  7. PAUSA/JANELA   — texto à esquerda, foto vertical de Sirin na janela à
-//                     DIREITA (menor, sobreposição parcial com o texto).
-//  8. CHEGADA CARTER — foto panorâmica de fundo (entrada tropical), texto
-//                     sobreposto à esquerda; "Ela não veio para tomar chá."
-//                     com "tomar chá." em dourado; botão outline.
-//  9. DUAS VOZES     — título central + duas colunas de citação com filetes
-//                     (dourado / borgonha), fechamento itálico central. Sem foto.
-// 10. LIVRO          — "PSICOPATA" em dourado gigante central, subtítulo
-//                     espaçado, capa vertical ao centro com halo dourado,
-//                     parágrafo e botão dourado. Sem outras fotos.
-// 11. CONVITE        — foto da mesa de chá dissolvida ao fundo (máscara
-//                     radial), texto central: "A mesa está posta." + "Fique
-//                     mais um pouco. Eu insisto." + botão outline.
-//
-// A versão desktop expande a MESMA leitura: hero com foto à direita, pares
-// assimétricos lado a lado, faixa Carter com texto sobreposto.
+// Landing "Psicopata": uma visita conduzida por Sirin.
+// recepção → o hotel → a oferta → Carter → um favor → sobre ela → o pedido → Amazon
 import { useEffect } from 'react'
 import { trackPageView } from '@/lib/tracking'
 import { initBehaviorTracking } from '@/lib/behaviorTracking'
-import { LandingImg } from '@/components/landing/LandingImg'
-import { Reveal, TrackedButton, ReadingProgress } from '@/components/landing/LandingParts'
-import { SirinHeroScene } from '@/components/landing/SirinHeroScene'
-import {
-  DocumentosSegredos,
-  PausaChuva,
-  ChegadaCarter,
-  DuasNarradoras,
-  RevelacaoLivro,
-  ConviteFinal,
-  Footer,
-} from '@/components/landing/LandingSections'
-import { GoldenTeakAtos } from '@/components/landing/GoldenTeakAtos'
+import { Recepcao } from '@/components/sirin/Recepcao'
+import { Hotel } from '@/components/sirin/Hotel'
+import { Oferta } from '@/components/sirin/Oferta'
+import { Carter } from '@/components/sirin/Carter'
+import { Favor } from '@/components/sirin/Favor'
+import { SobreMim } from '@/components/sirin/SobreMim'
+import { Pedido } from '@/components/sirin/Pedido'
+import { Final } from '@/components/sirin/Final'
+import { BarraAmazon } from '@/components/sirin/BarraAmazon'
+import { Lanterna } from '@/components/sirin/Lanterna'
+import { Progresso } from '@/components/sirin/Progresso'
+import '@/landing.css'
 
 export default function Index() {
   useEffect(() => {
@@ -61,114 +23,18 @@ export default function Index() {
   }, [])
 
   return (
-    <div id="inicio" className="relative bg-[#100d0a] text-[#f2eadb] overflow-x-clip">
-      <ReadingProgress />
-
-      <main>
-        <Hero />
-        <InicioHistoria />
-        <GoldenTeakAtos />
-        <DocumentosSegredos />
-        <PausaChuva />
-        <ChegadaCarter />
-        <DuasNarradoras />
-        <RevelacaoLivro />
-        <ConviteFinal />
-      </main>
-
-      <Footer />
+    <div className="landing relative overflow-x-clip bg-[#0c0a08] text-[#f2eadb]">
+      <Recepcao />
+      <Hotel />
+      <Oferta />
+      <Carter />
+      <Favor />
+      <SobreMim />
+      <Pedido />
+      <Final />
+      <BarraAmazon />
+      <Lanterna />
+      <Progresso />
     </div>
-  )
-}
-
-/* ———————————————————— 1. Hero: texto sobre a foto de Sirin ———————————————————— */
-
-function Hero() {
-  return (
-    <section id="sirin" data-behavior-section="hero_sirin" className="relative overflow-hidden">
-      {/* Uma única composição de fundo (ver SirinHeroScene): a foto cobre a
-          seção inteira e o texto fica sobre ela na coluna esquerda. */}
-      <SirinHeroScene />
-
-      <div className="relative z-10 min-h-dvh flex items-end sm:items-center">
-        <div className="w-full max-w-[1200px] mx-auto px-5 sm:px-8 pb-14 sm:pb-24">
-          <div className="max-w-[560px]">
-            <Reveal>
-              <p className="font-sans text-[10px] sm:text-[11px] tracking-[0.3em] uppercase text-[#c6a46b]">
-                Chiang Rai, Tailândia · Uma história em duas vozes
-              </p>
-            </Reveal>
-            <Reveal delay={120}>
-              <h1 className="mt-5 font-serif text-[44px] leading-[1.04] sm:text-[64px] lg:text-[76px] text-[#f2eadb] drop-shadow-[0_2px_18px_rgba(16,13,10,0.9)]">
-                Você está em <em className="italic text-gold-gradient">boas mãos.</em>
-              </h1>
-            </Reveal>
-            <Reveal delay={240}>
-              <p className="mt-6 font-sans text-[14px] sm:text-[15px] leading-[1.8] text-[#f2eadb]/80 max-w-[440px]">
-                Eu sou Sirin. Cuido de cada detalhe no Golden Teak — inclusive daqueles que meus
-                hóspedes preferem não notar.
-              </p>
-            </Reveal>
-            <Reveal delay={360}>
-              <div className="mt-9">
-                <TrackedButton
-                  meta={{
-                    buttonId: 'amazon_button_1',
-                    position: 1,
-                    section: 'hero_sirin',
-                    label: 'Entre. A chuva está passando.',
-                  }}
-                  href="#a-historia"
-                >
-                  Entre. A chuva está passando.
-                </TrackedButton>
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/* ———————————————————— 2. Início da história (bloco de texto, sem foto) ———————————————————— */
-
-function InicioHistoria() {
-  return (
-    <section
-      id="a-historia"
-      data-behavior-section="inicio_historia"
-      className="relative pt-16 pb-16 sm:pt-24 sm:pb-24"
-    >
-      <div className="max-w-[680px] mx-auto px-5 sm:px-8">
-        <Reveal>
-          <p className="font-sans text-[10px] sm:text-[11px] tracking-[0.3em] uppercase text-[#c6a46b]/85">
-            Uma casa. Um nome. Uma herança.
-          </p>
-        </Reveal>
-        <Reveal delay={120}>
-          <h2 className="mt-6 font-serif text-[32px] leading-[1.12] sm:text-[50px] text-[#f2eadb]">
-            Toda família guarda uma versão <em className="italic text-[#c6a46b]">da verdade.</em>
-          </h2>
-        </Reveal>
-        <Reveal delay={240}>
-          <p className="mt-7 font-sans text-[14px] sm:text-[15px] leading-[1.85] text-[#f2eadb]/75 max-w-[540px]">
-            A minha começa numa poltrona de couro, num escritório antigo e num relógio que nunca
-            parou. Meu pai caiu. Eu não me levantei logo.
-          </p>
-        </Reveal>
-        <Reveal delay={360}>
-          <blockquote className="mt-10 sm:mt-12 border-l-2 border-[#5c1a24] pl-6 sm:pl-8">
-            <p className="font-serif italic text-[30px] sm:text-[44px] leading-[1.1] text-[#c6a46b]">
-              “Onze minutos.”
-            </p>
-            <p className="mt-4 font-sans text-[13px] sm:text-[14px] leading-[1.8] text-[#f2eadb]/60 max-w-[460px]">
-              O tempo exato que levei para fechar o livro-caixa, pegar o telefone e escolher a voz
-              certa.
-            </p>
-          </blockquote>
-        </Reveal>
-      </div>
-    </section>
   )
 }
