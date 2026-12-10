@@ -28,6 +28,8 @@ routerAdd('GET', '/backend/v1/landing-imagem', (c) => {
     chegadaCarter: '1V53dZjWEpQbiOggaGhRwGSiIi8HAjT4d',
     chaOrquideas: '1eajmpngOgxzGMTRs7s66HOmeBpWqjVVr',
     capa: '1QAHZtGLdNqjGvH0WTcu4gprFGDdlReNb',
+    // Landing /sirin (experimento A/B): imagem oficial da personagem Sirin.
+    sirinLp: '1trHwLA7PAsAKpT8rPuvIqLutY_LUBSnd',
   }
 
   let name = ''

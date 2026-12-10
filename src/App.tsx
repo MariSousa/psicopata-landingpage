@@ -10,6 +10,8 @@ import Layout from './components/Layout'
 
 // Painel carregado só quando acessado: a landing fica mais leve.
 const Admin = lazy(() => import('./pages/Admin'))
+// Landing alternativa (/sirin) também sob demanda: a / continua intocada.
+const Sirin = lazy(() => import('./pages/Sirin'))
 
 // ONLY IMPORT AND RENDER WORKING PAGES, NEVER ADD PLACEHOLDER COMPONENTS OR PAGES IN THIS FILE
 // AVOID REMOVING ANY CONTEXT PROVIDERS FROM THIS FILE (e.g. TooltipProvider, Toaster, Sonner)
@@ -24,6 +26,16 @@ const App = () => (
           <Route path="/" element={<Index />} />
           {/* ADD ALL CUSTOM ROUTES MUST BE ADDED HERE */}
         </Route>
+        {/* Landing alternativa do experimento A/B: fora do Layout para não
+            herdar nada que um dia mude na página principal. */}
+        <Route
+          path="/sirin"
+          element={
+            <Suspense fallback={null}>
+              <Sirin />
+            </Suspense>
+          }
+        />
         {/* Rota privada: fora do Layout público; a autorização é verificada no servidor */}
         <Route
           path="/admin"
