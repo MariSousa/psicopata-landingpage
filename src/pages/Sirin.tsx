@@ -6,6 +6,11 @@
 // dourado envelhecido, marfim) e o mesmo rastreamento existente.
 import { useEffect } from 'react'
 import HeroSirin from '@/components/sirin-lp/HeroSirin'
+import QuemEhSirin from '@/components/sirin-lp/QuemEhSirin'
+import HotelGoldenTeak from '@/components/sirin-lp/HotelGoldenTeak'
+import CarterWessoe from '@/components/sirin-lp/CarterWessoe'
+import AHistoria from '@/components/sirin-lp/AHistoria'
+import ConhecaPsicopata from '@/components/sirin-lp/ConhecaPsicopata'
 import { trackPageView } from '@/lib/tracking'
 import { initBehaviorTracking } from '@/lib/behaviorTracking'
 
@@ -25,7 +30,11 @@ export default function Sirin() {
   return (
     <div className="min-h-dvh bg-[#100d0a] text-[#f2eadb]">
       <HeroSirin />
-      {/* Seções futuras da landing /sirin entram aqui, uma por componente. */}
+      <QuemEhSirin />
+      <HotelGoldenTeak />
+      <CarterWessoe />
+      <AHistoria />
+      <ConhecaPsicopata />
     </div>
   )
 }
