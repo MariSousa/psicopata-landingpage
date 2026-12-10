@@ -30,6 +30,8 @@ routerAdd('GET', '/backend/v1/landing-imagem', (c) => {
     capa: '1QAHZtGLdNqjGvH0WTcu4gprFGDdlReNb',
     // Landing /sirin (experimento A/B): imagem oficial da personagem Sirin.
     sirinLp: '1trHwLA7PAsAKpT8rPuvIqLutY_LUBSnd',
+    // Segunda foto oficial da Sirin (seção 02 "Quem é Sirin Wongsakul?").
+    sirinFoto2: '1kUhRYely86QZYlmdIXubT89laigW1ZQO',
   }
 
   let name = ''

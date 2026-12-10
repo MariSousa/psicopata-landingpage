@@ -15,6 +15,8 @@ const PB = import.meta.env.VITE_POCKETBASE_URL ?? ''
 const IMG = (name: string) => `${PB}/backend/v1/landing-imagem?name=${name}`
 
 export const IMAGEM_SIRIN = IMG('sirinLp')
+// Segunda foto oficial da Sirin — usada na seção 02 "Quem é Sirin Wongsakul?".
+export const IMAGEM_SIRIN_FOTO2 = IMG('sirinFoto2')
 export const IMAGEM_DOCUMENTOS = IMG('documentos')
 export const IMAGEM_CAPA = IMG('capa')
 export const IMAGEM_CHEGADA_CARTER = IMG('chegadaCarter')

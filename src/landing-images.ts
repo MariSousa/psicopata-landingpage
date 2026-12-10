@@ -73,6 +73,13 @@ export const LANDING_IMAGES = {
     drive: D('capa'),
     alt: 'Capa oficial do livro Psicopata — Dinastia em Risco',
   },
+  // Segunda foto oficial da Sirin (seção 02 da /sirin): só existe via proxy
+  // do backend (hook landing_imagem.js) — não há arquivo local em public/.
+  sirinFoto2: {
+    local: D('sirinFoto2'),
+    drive: D('sirinFoto2'),
+    alt: 'Segunda foto oficial de Sirin Wongsakul, herdeira do Hotel Golden Teak',
+  },
 } satisfies Record<string, LandingImage>
 
 export type LandingImageKey = keyof typeof LANDING_IMAGES

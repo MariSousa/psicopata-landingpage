@@ -1,8 +1,9 @@
 // SEÇÃO 02 — QUEM É SIRIN WONGSAKUL?
-// Composição editorial: retrato cinematográfico grande da personagem (imagem
-// oficial, chave sirinLp) à direita e texto curto à esquerda no desktop; no
-// mobile, foto em cima com fundição para o preto e texto embaixo.
-import { IMAGEM_SIRIN, Kicker, Regra, Secao, Surge, Texto } from './base'
+// Composição editorial: retrato cinematográfico grande da personagem (segunda
+// foto oficial, chave sirinFoto2) à direita e texto curto à esquerda no
+// desktop; no mobile, foto em cima com fundição para o preto e texto embaixo.
+import { Kicker, Regra, Secao, Surge, Texto } from './base'
+import { LandingImg } from '@/components/landing/LandingImg'
 
 export default function QuemEhSirin() {
   return (
@@ -52,13 +53,10 @@ export default function QuemEhSirin() {
           <div className="relative mt-12 min-[900px]:mt-0 min-[900px]:order-2">
             <Surge delay={0.08} className="relative">
               <div className="relative aspect-[4/5] min-[900px]:aspect-[3/4] overflow-hidden">
-                <img
-                  src={IMAGEM_SIRIN}
-                  alt="Sirin Wongsakul, herdeira do Hotel Golden Teak"
+                <LandingImg
+                  img="sirinFoto2"
                   loading="lazy"
-                  width={900}
-                  height={1200}
-                  className="absolute inset-0 w-full h-full object-cover"
+                  imgClassName="absolute inset-0 w-full h-full object-cover"
                   style={{ objectPosition: 'center 18%' }}
                 />
                 {/* Fundição: a foto dissolve no preto da página, sem corte duro */}
