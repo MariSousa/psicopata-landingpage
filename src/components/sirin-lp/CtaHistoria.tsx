@@ -10,7 +10,7 @@ export default function CtaHistoria() {
     <Secao
       nome="cta_historia"
       rotulo="Conhecer o livro — pós-história /sirin"
-      className="bg-[#100d0a] px-5 sm:px-8 py-14 sm:py-18 text-center"
+      className="bg-[#100d0a] px-5 sm:px-8 py-16 sm:py-20 text-center"
     >
       <Surge>
         <Regra className="mx-auto mb-7" />
