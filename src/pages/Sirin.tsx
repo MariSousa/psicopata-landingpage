@@ -10,6 +10,7 @@ import QuemEhSirin from '@/components/sirin-lp/QuemEhSirin'
 import HotelGoldenTeak from '@/components/sirin-lp/HotelGoldenTeak'
 import CarterWessoe from '@/components/sirin-lp/CarterWessoe'
 import AHistoria from '@/components/sirin-lp/AHistoria'
+import CtaHistoria from '@/components/sirin-lp/CtaHistoria'
 import ConhecaPsicopata from '@/components/sirin-lp/ConhecaPsicopata'
 import { trackPageView } from '@/lib/tracking'
 import { initBehaviorTracking } from '@/lib/behaviorTracking'
@@ -34,6 +35,7 @@ export default function Sirin() {
       <HotelGoldenTeak />
       <CarterWessoe />
       <AHistoria />
+      <CtaHistoria />
       <ConhecaPsicopata />
     </div>
   )

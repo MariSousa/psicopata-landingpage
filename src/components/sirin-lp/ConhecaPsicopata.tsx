@@ -43,7 +43,7 @@ export default function ConhecaPsicopata() {
                 loading="lazy"
                 width={1080}
                 height={1620}
-                className="relative w-[220px] sm:w-[260px] min-[900px]:w-[300px] h-auto object-contain shadow-[0_40px_90px_rgba(0,0,0,0.8)]"
+                className="relative w-[330px] sm:w-[400px] min-[900px]:w-[460px] h-auto object-contain shadow-[0_40px_90px_rgba(0,0,0,0.8)]"
               />
             </div>
           </Surge>
@@ -51,7 +51,7 @@ export default function ConhecaPsicopata() {
           <Surge delay={0.08}>
             <div className="mt-12 sm:mt-16">
               <Kicker>Série Dinastia em Risco</Kicker>
-              <h2 className="font-serif font-semibold uppercase leading-[1.0] tracking-tight text-[#f2eadb] text-[52px] sm:text-[68px] min-[900px]:text-[80px] mt-4">
+              <h2 className="font-serif font-semibold uppercase leading-[1.0] tracking-tight text-[#f6efdf] text-[56px] sm:text-[76px] min-[900px]:text-[92px] mt-4 drop-shadow-[0_2px_18px_rgba(0,0,0,0.65)]">
                 PSICOPATA
               </h2>
               <p className="font-serif text-[19px] sm:text-[22px] leading-[1.4] text-[#e6d5b3] mt-4">

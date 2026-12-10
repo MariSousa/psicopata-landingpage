@@ -7,7 +7,7 @@ import { IMAGEM_CHEGADA_CARTER, Kicker, Regra, Secao, Surge } from './base'
 export default function AHistoria() {
   return (
     <Secao nome="a_historia" rotulo="A História" className="relative bg-[#100d0a] overflow-hidden">
-      {/* Foto de fundo com véu carvão para a leitura */}
+      {/* Foto de fundo com véu carvão reforçado para a leitura (foto preservada) */}
       <div aria-hidden="true" className="absolute inset-0">
         <img
           src={IMAGEM_CHEGADA_CARTER}
@@ -19,21 +19,31 @@ export default function AHistoria() {
           style={{ objectPosition: 'center 40%' }}
         />
         <div className="absolute inset-0 bg-[#100d0a]/88" />
+        {/* Reforço escuro atrás da coluna de texto (contraste) */}
+        <div className="absolute inset-0 bg-[#100d0a]/30" />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 90% 70% at 50% 45%, rgba(12,9,8,0.55) 0%, rgba(12,9,8,0.25) 55%, transparent 80%)',
+          }}
+        />
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#100d0a] to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#100d0a] to-transparent" />
       </div>
 
-      <div className="relative z-10 w-full max-w-[680px] mx-auto px-5 sm:px-8 py-24 sm:py-32 min-[900px]:py-40">
+      {/* Coluna de leitura: mais estreita em desktop, respiração maior */}
+      <div className="relative z-10 w-full max-w-[620px] mx-auto px-6 sm:px-8 py-24 sm:py-32 min-[900px]:py-40">
         <Surge>
           <Kicker>Julho · Norte da Tailândia</Kicker>
-          <h2 className="font-serif font-semibold uppercase leading-[1.08] tracking-tight text-[#f2eadb] text-[30px] sm:text-[38px] min-[900px]:text-[44px] mt-4">
+          <h2 className="font-serif font-semibold uppercase leading-[1.08] tracking-tight text-[#f5efe1] text-[32px] sm:text-[40px] min-[900px]:text-[46px] mt-4">
             UMA INVESTIGAÇÃO. DOIS DESAPARECIMENTOS. UMA MULHER NO CENTRO DE TUDO.
           </h2>
-          <Regra className="mt-7 mb-8" />
+          <Regra className="mt-7 mb-9" />
         </Surge>
 
         <Surge delay={0.1}>
-          <div className="font-sans text-[15px] min-[900px]:text-[16px] leading-[1.85] text-[#cfc2b2] space-y-5">
+          <div className="font-sans text-[16px] min-[900px]:text-[17.5px] leading-[1.9] text-[#e0d6c6] space-y-7">
             <p>Julho, norte da Tailândia.</p>
             <p>
               Dois agentes do FBI desapareceram em Chiang Rai. Para descobrir o que aconteceu e
@@ -45,16 +55,12 @@ export default function AHistoria() {
               que aparentam, Sirin parece conhecer os limites das pessoas ao seu redor.
             </p>
             <p>Carter chega com uma missão: investigar Sirin sem se deixar influenciar por ela.</p>
-            <p>
-              Mas, em Chiang Rai, as aparências podem ser tão perigosas quanto os segredos que
-              escondem.
-            </p>
           </div>
         </Surge>
 
         {/* Frase final em destaque próprio */}
         <Surge delay={0.16}>
-          <p className="font-serif italic text-[22px] sm:text-[26px] leading-[1.45] text-[#e6d5b3] mt-12 sm:mt-14 border-l-2 border-[#c6a46b]/60 pl-5 sm:pl-7">
+          <p className="font-serif italic text-[24px] sm:text-[28px] leading-[1.45] text-[#ecd9b4] mt-12 sm:mt-14 border-l-2 border-[#c6a46b]/70 pl-5 sm:pl-7">
             Mas, em Chiang Rai, as aparências podem ser tão perigosas quanto os segredos que
             escondem.
           </p>
