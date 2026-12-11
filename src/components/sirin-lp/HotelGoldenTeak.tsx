@@ -2,7 +2,7 @@
 // Colagem fotográfica editorial (imagens aprovadas do projeto: lobby,
 // escritorio, chaOrquideas) — sem molduras nem cartões; as fotos se fundem no
 // fundo #100d0a com degradês. Texto curto, sem tom de guia turístico.
-import { Kicker, Regra, Secao, Surge, Texto } from './base'
+import { Kicker, Regra, Secao, Surge } from './base'
 import { Imagem } from './base'
 
 export default function HotelGoldenTeak() {
