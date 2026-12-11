@@ -46,12 +46,12 @@ export default function AHistoria() {
           <div className="font-sans text-[16px] min-[900px]:text-[17.5px] leading-[1.9] text-[#e0d6c6] space-y-7">
             <p>Dois agentes do FBI desapareceram em Chiang Rai.</p>
             <p>
-              A investigação leva a detetive Carter Wessoe até Sirin Wongsakul, herdeira de um hotel
-              e de negócios que escondem muito mais do que aparentam.
+              A investigação leva Carter Wessoe até Sirin Wongsakul, herdeira de um hotel e de
+              negócios que escondem muito mais do que aparentam.
             </p>
             <p>
-              Entre investigação, manipulação e disputas pelo controle, Carter descobrirá que
-              encontrar respostas pode ser apenas o começo.
+              Entre investigação e manipulação, duas mulheres disputam o controle de um jogo
+              perigoso.
             </p>
           </div>
         </Surge>

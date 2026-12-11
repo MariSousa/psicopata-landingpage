@@ -69,14 +69,10 @@ function TextoHero() {
 
       <Entrada delay={0.26}>
         <div aria-hidden="true" className="w-16 h-px bg-[#c6a46b]/50 mt-6 mb-6" />
-        <div className="space-y-4 font-sans text-[15px] min-[900px]:text-[16px] leading-[1.75] text-[#b9a98d] max-w-[520px]">
+        <div className="font-sans text-[15px] min-[900px]:text-[16px] leading-[1.75] text-[#b9a98d] max-w-[520px]">
           <p>
-            Em Chiang Rai, dois agentes do FBI desapareceram. A investigação conduz até Sirin
-            Wongsakul, herdeira de um hotel e de negócios que escondem muito mais do que aparentam.
-          </p>
-          <p>
-            Quando a detetive Carter Wessoe chega à Tailândia, começa um jogo psicológico entre duas
-            mulheres que não estão acostumadas a perder o controle.
+            Dois agentes do FBI desapareceram em Chiang Rai. A investigação leva a detetive Carter
+            Wessoe até Sirin Wongsakul.
           </p>
         </div>
       </Entrada>

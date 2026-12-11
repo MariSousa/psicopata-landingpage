@@ -1,4 +1,4 @@
-// SEÇÃO 02 — QUEM É SIRIN WONGSAKUL?
+// SEÇÃO 02 — SIRIN WONGSAKUL
 // Composição editorial: retrato cinematográfico grande da personagem (segunda
 // foto oficial, chave sirinFoto2) à direita e texto curto à esquerda no
 // desktop; no mobile, foto em cima com fundição para o preto e texto embaixo.
@@ -9,7 +9,7 @@ export default function QuemEhSirin() {
   return (
     <Secao
       nome="quem_e_sirin"
-      rotulo="Quem é Sirin Wongsakul?"
+      rotulo="Sirin Wongsakul"
       className="relative bg-[#100d0a] py-24 sm:py-32 min-[900px]:py-48 overflow-hidden"
     >
       {/* Brilho vinho discreto, identidade da série */}
@@ -27,7 +27,7 @@ export default function QuemEhSirin() {
           <div className="max-w-[520px] min-[900px]:order-1">
             <Surge>
               <h2 className="font-serif font-semibold uppercase leading-[1.02] tracking-tight text-[#f2eadb] text-[42px] sm:text-[52px] min-[900px]:text-[60px]">
-                QUEM É SIRIN WONGSAKUL?
+                SIRIN WONGSAKUL
               </h2>
               <Regra className="mt-6 mb-8" />
             </Surge>
@@ -35,8 +35,8 @@ export default function QuemEhSirin() {
             <Surge delay={0.12}>
               <Texto>
                 <p>
-                  Herdeira de um império em Chiang Rai. Uma mulher que conhece o poder dos segredos
-                  e sabe como utilizá-los.
+                  Herdeira de um império em Chiang Rai. Sirin conhece o poder dos segredos — e sabe
+                  como utilizá-los.
                 </p>
               </Texto>
             </Surge>

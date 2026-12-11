@@ -61,26 +61,14 @@ export default function ConhecaPsicopata() {
             </div>
           </Surge>
 
-          <Surge delay={0.14}>
-            <Texto className="max-w-[520px] mx-auto text-center">
-              <p>
-                Entre na investigação de Carter Wessoe e descubra o universo de Sirin Wongsakul.
-              </p>
-            </Texto>
-          </Surge>
-
           {/* Informações do livro, discretas e centralizadas */}
-          <Surge delay={0.18}>
-            <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-8 font-sans text-[13px] uppercase tracking-[0.16em] text-[#a69a91]">
-              <span>Autora: Mariana de Oliveira.</span>
-              <span aria-hidden="true" className="hidden sm:inline text-[#c6a46b]/50">
+          <Surge delay={0.14}>
+            <div className="mt-10 flex items-center justify-center gap-2 font-sans text-[13px] uppercase tracking-[0.16em] text-[#a69a91]">
+              <span>KINDLE</span>
+              <span aria-hidden="true" className="text-[#c6a46b]/50">
                 ·
               </span>
-              <span>Formato: Kindle.</span>
-              <span aria-hidden="true" className="hidden sm:inline text-[#c6a46b]/50">
-                ·
-              </span>
-              <span>Disponível no Kindle Unlimited.</span>
+              <span>KINDLE UNLIMITED</span>
             </div>
           </Surge>
 
