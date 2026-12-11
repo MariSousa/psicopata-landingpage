@@ -44,26 +44,16 @@ export default function AHistoria() {
 
         <Surge delay={0.1}>
           <div className="font-sans text-[16px] min-[900px]:text-[17.5px] leading-[1.9] text-[#e0d6c6] space-y-7">
-            <p>Julho, norte da Tailândia.</p>
+            <p>Dois agentes do FBI desapareceram em Chiang Rai.</p>
             <p>
-              Dois agentes do FBI desapareceram em Chiang Rai. Para descobrir o que aconteceu e
-              reunir provas contra Sirin Wongsakul, a detetive Carter Wessoe, da Divisão de
-              Homicídios de Los Angeles, é enviada à região.
+              A investigação leva a detetive Carter Wessoe até Sirin Wongsakul, herdeira de um hotel
+              e de negócios que escondem muito mais do que aparentam.
             </p>
             <p>
-              Herdeira de um hotel, de uma transportadora e de negócios que escondem muito mais do
-              que aparentam, Sirin parece conhecer os limites das pessoas ao seu redor.
+              Entre investigação, manipulação e disputas pelo controle, Carter descobrirá que
+              encontrar respostas pode ser apenas o começo.
             </p>
-            <p>Carter chega com uma missão: investigar Sirin sem se deixar influenciar por ela.</p>
           </div>
-        </Surge>
-
-        {/* Frase final em destaque próprio */}
-        <Surge delay={0.16}>
-          <p className="font-serif italic text-[24px] sm:text-[28px] leading-[1.45] text-[#ecd9b4] mt-12 sm:mt-14 border-l-2 border-[#c6a46b]/70 pl-5 sm:pl-7">
-            Mas, em Chiang Rai, as aparências podem ser tão perigosas quanto os segredos que
-            escondem.
-          </p>
         </Surge>
       </div>
     </Secao>

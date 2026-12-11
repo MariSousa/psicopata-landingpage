@@ -11,7 +11,7 @@ export default function CarterWessoe() {
       rotulo="Carter Wessoe"
       className="relative bg-[#100d0a] overflow-hidden"
     >
-      <div className="min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:min-h-[92svh]">
+      <div className="min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:min-h-[92svh] pt-20 sm:pt-24 min-[900px]:pt-0">
         {/* Foto da investigação (desktop: metade da tela; mobile: faixa alta) */}
         <div className="relative h-[54svh] min-[900px]:h-auto min-[900px]:order-2">
           <img
@@ -43,27 +43,14 @@ export default function CarterWessoe() {
           <div className="w-full max-w-[520px] mx-auto px-5 sm:px-8 py-16 sm:py-20 min-[900px]:py-24">
             <Surge>
               <Kicker>Divisão de Homicídios de Los Angeles</Kicker>
-              <h2 className="font-serif font-semibold uppercase leading-[1.02] tracking-tight text-[#f2eadb] text-[40px] sm:text-[52px] min-[900px]:text-[58px] mt-4">
+              <h2 className="font-serif font-semibold uppercase leading-[1.02] tracking-tight text-[#f2eadb] text-[44px] sm:text-[56px] min-[900px]:text-[64px] mt-4">
                 CARTER WESSOE
               </h2>
-              <p className="font-serif text-[19px] sm:text-[22px] leading-[1.4] text-[#e6d5b3] mt-4">
-                A investigadora que chegou para encontrar respostas.
+              <p className="font-serif text-[22px] sm:text-[24px] leading-[1.4] text-[#e6d5b3] mt-5">
+                Uma detetive em busca de respostas. Sua investigação a levará até uma mulher que
+                talvez seja muito mais perigosa do que parece.
               </p>
-              <Regra className="mt-6 mb-7" />
-            </Surge>
-
-            <Surge delay={0.12}>
-              <Texto>
-                <p>
-                  Detetive de homicídios de Los Angeles, Carter Wessoe é enviada a Chiang Rai para
-                  auxiliar na investigação do desaparecimento de dois agentes do FBI.
-                </p>
-                <p>
-                  Sua missão é reunir provas contra Sirin Wongsakul. Mas investigar alguém que
-                  parece compreender tão bem o comportamento humano pode ser muito mais complicado
-                  do que parece.
-                </p>
-              </Texto>
+              <Regra className="mt-7 mb-2" />
             </Surge>
           </div>
         </div>

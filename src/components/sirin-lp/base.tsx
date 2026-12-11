@@ -179,7 +179,7 @@ export function Texto({
 }) {
   return (
     <div
-      className={`font-sans text-[15px] min-[900px]:text-[16px] leading-[1.75] text-[#b9a98d] space-y-4 ${className}`}
+      className={`font-sans text-[16px] min-[900px]:text-[17px] leading-[1.8] text-[#b9a98d] space-y-4 ${className}`}
     >
       {children}
     </div>

@@ -10,25 +10,25 @@ export default function HotelGoldenTeak() {
     <Secao
       nome="hotel_golden_teak"
       rotulo="O Hotel Golden Teak"
-      className="relative bg-[#17100f] py-20 sm:py-28 min-[900px]:py-36 overflow-hidden"
+      className="relative bg-[#17100f] py-24 sm:py-32 min-[900px]:py-48 overflow-hidden"
     >
       <div className="relative z-10 w-full max-w-[1180px] mx-auto px-5 sm:px-8">
         {/* Cabeçalho centralizado, contraponto à seção anterior */}
         <div className="max-w-[640px] mx-auto text-center">
           <Surge>
             <Kicker>Chiang Rai · Norte da Tailândia</Kicker>
-            <h2 className="font-serif font-semibold uppercase leading-[1.02] tracking-tight text-[#f2eadb] text-[44px] sm:text-[58px] min-[900px]:text-[66px] mt-4">
+            <h2 className="font-serif font-semibold uppercase leading-[1.02] tracking-tight text-[#f2eadb] text-[48px] sm:text-[64px] min-[900px]:text-[76px] mt-4">
               GOLDEN TEAK
             </h2>
-            <p className="font-serif text-[19px] sm:text-[22px] leading-[1.4] text-[#e6d5b3] mt-4">
-              Um hotel em Chiang Rai. Um lugar onde nem tudo é o que parece.
+            <p className="font-serif text-[22px] sm:text-[24px] leading-[1.4] text-[#e6d5b3] mt-5">
+              Luxo, influência e segredos escondidos nos bastidores de Chiang Rai.
             </p>
-            <Regra className="mt-6 mb-2 mx-auto" />
+            <Regra className="mt-7 mx-auto" />
           </Surge>
         </div>
 
-        {/* Colagem: foto alta à esquerda, duas empilhadas à direita */}
-        <div className="mt-12 sm:mt-16 min-[900px]:grid min-[900px]:grid-cols-[7fr_5fr] min-[900px]:gap-10 items-center">
+        {/* Colagem: foto alta à esquerda, duas empilhadas à direita — as fotos dominam a seção */}
+        <div className="mt-14 sm:mt-20 min-[900px]:grid min-[900px]:grid-cols-[7fr_5fr] min-[900px]:gap-12 items-center">
           <Surge delay={0.05} className="relative">
             <Imagem
               img="lobby"
@@ -57,17 +57,6 @@ export default function HotelGoldenTeak() {
             </Surge>
           </div>
         </div>
-
-        {/* Texto único, curto, após as fotos */}
-        <Surge delay={0.1}>
-          <Texto className="max-w-[560px] mx-auto text-center mt-12 sm:mt-16">
-            <p>
-              Em meio à paisagem do norte da Tailândia, o Hotel Golden Teak mantém uma aparência
-              acolhedora e sofisticada. É nesse ambiente que Sirin administra seus negócios e recebe
-              pessoas que nem sempre sabem onde estão se envolvendo.
-            </p>
-          </Texto>
-        </Surge>
       </div>
     </Secao>
   )

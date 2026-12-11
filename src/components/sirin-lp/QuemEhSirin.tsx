@@ -2,7 +2,7 @@
 // Composição editorial: retrato cinematográfico grande da personagem (segunda
 // foto oficial, chave sirinFoto2) à direita e texto curto à esquerda no
 // desktop; no mobile, foto em cima com fundição para o preto e texto embaixo.
-import { Kicker, Regra, Secao, Surge, Texto } from './base'
+import { Regra, Secao, Surge, Texto } from './base'
 import { LandingImg } from '@/components/landing/LandingImg'
 
 export default function QuemEhSirin() {
@@ -10,7 +10,7 @@ export default function QuemEhSirin() {
     <Secao
       nome="quem_e_sirin"
       rotulo="Quem é Sirin Wongsakul?"
-      className="relative bg-[#100d0a] py-20 sm:py-28 min-[900px]:py-36 overflow-hidden"
+      className="relative bg-[#100d0a] py-24 sm:py-32 min-[900px]:py-48 overflow-hidden"
     >
       {/* Brilho vinho discreto, identidade da série */}
       <div
@@ -22,28 +22,21 @@ export default function QuemEhSirin() {
       />
 
       <div className="relative z-10 w-full max-w-[1180px] mx-auto px-5 sm:px-8">
-        <div className="min-[900px]:grid min-[900px]:grid-cols-[5fr_6fr] min-[900px]:gap-16 items-center">
-          {/* Texto */}
+        <div className="min-[900px]:grid min-[900px]:grid-cols-[5fr_7fr] min-[900px]:gap-20 items-center">
+          {/* Texto: título domina, texto único e curto */}
           <div className="max-w-[520px] min-[900px]:order-1">
             <Surge>
-              <Kicker>Herdeira. Estrategista. Enigma.</Kicker>
-              <h2 className="font-serif font-semibold uppercase leading-[1.02] tracking-tight text-[#f2eadb] text-[38px] sm:text-[48px] min-[900px]:text-[54px] mt-4">
+              <h2 className="font-serif font-semibold uppercase leading-[1.02] tracking-tight text-[#f2eadb] text-[42px] sm:text-[52px] min-[900px]:text-[60px]">
                 QUEM É SIRIN WONGSAKUL?
               </h2>
-              <Regra className="mt-6 mb-7" />
+              <Regra className="mt-6 mb-8" />
             </Surge>
 
             <Surge delay={0.12}>
               <Texto>
                 <p>
-                  Herdeira do Hotel Golden Teak e de uma rede de negócios em Chiang Rai, Sirin
-                  Wongsakul construiu sua posição em um ambiente onde informação, influência e
-                  controle têm valor.
-                </p>
-                <p>
-                  Observadora e estrategista, ela conhece as pessoas melhor do que elas imaginam.
-                  Seus gestos de generosidade podem esconder interesses, e sua aparente
-                  tranquilidade não revela tudo o que acontece ao seu redor.
+                  Herdeira de um império em Chiang Rai. Uma mulher que conhece o poder dos segredos
+                  e sabe como utilizá-los.
                 </p>
               </Texto>
             </Surge>
