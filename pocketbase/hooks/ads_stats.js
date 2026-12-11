@@ -1,7 +1,14 @@
 // PocketBase hook: private statistics for the admin panel (/admin).
 // GET /backend/v1/ads-stats — requires a users token whose record has is_admin = true.
 // Checked server-side on every request; ads_events itself has no public API rules.
-// Optional query params: period= today | 7d | 30d | all (default all).
+// Optional query params:
+//   period= today | 7d | 30d | all (default all)
+//   page=   all | home | sirin (default all)
+//     all  = consolidated (every source_url, same behavior as before)
+//     home = only source_url = '/'
+//     sirin = only source_url = '/sirin'
+// The response also ALWAYS includes a `comparison` block (home vs sirin),
+// independent of the selected page filter.
 //
 // All date handling uses the America/Sao_Paulo timezone (UTC-3, no DST since 2019):
 // "today" is the calendar day in BRT and the daily grouping buckets records by BRT day.
@@ -37,6 +44,17 @@ routerAdd('GET', '/backend/v1/ads-stats', (c) => {
     return c.json(400, { error: 'invalid_period' })
   }
 
+  // ---- Page filter (server-side, also applied BEFORE aggregation) ----
+  let rawPage = rawQuery.page
+  if (typeof rawPage !== 'string') {
+    rawPage = 'all'
+  }
+  const pageFilter = rawPage
+
+  if (pageFilter !== 'all' && pageFilter !== 'home' && pageFilter !== 'sirin') {
+    return c.json(400, { error: 'invalid_page' })
+  }
+
   const nowMs = Date.now()
   // Midnight in BRT of "today" = start of the current BRT calendar day.
   const brtNow = new Date(nowMs + BRT_OFFSET_MS)
@@ -58,6 +76,14 @@ routerAdd('GET', '/backend/v1/ads-stats', (c) => {
   if (minCreatedMs !== null) {
     const minIso = new Date(minCreatedMs).toISOString().replace('T', ' ')
     filter = `created >= "${minIso}"`
+  }
+
+  // Page filter uses the existing source_url field (the ads-event hook stores the
+  // pure path there; query strings are never persisted). "all" keeps every record.
+  if (pageFilter === 'home') {
+    filter += ` && source_url = '/'`
+  } else if (pageFilter === 'sirin') {
+    filter += ` && source_url = '/sirin'`
   }
 
   const records = $app.findRecordsByFilter('ads_events', filter, '-created', MAX_RECORDS, 0)
@@ -118,9 +144,72 @@ routerAdd('GET', '/backend/v1/ads-stats', (c) => {
 
   const exitRate = totals.page_viewed > 0 ? totals.amazon_outbound_click / totals.page_viewed : null
 
+  // ---- Side-by-side comparison ----
+  // Uses the period filter WITHOUT the page filter, so the comparison table
+  // always shows both columns regardless of the selected page mode.
+  let periodFilter = "id != ''"
+  if (minCreatedMs !== null) {
+    const minIso = new Date(minCreatedMs).toISOString().replace('T', ' ')
+    periodFilter = `created >= "${minIso}"`
+  }
+
+  const homeFilter = periodFilter + ` && source_url = '/'`
+  const sirinFilter = periodFilter + ` && source_url = '/sirin'`
+
+  // Sempre recomputa as duas páginas com a MESMA fórmula, sem misturar
+  // visualizações de uma com cliques da outra.
+  const homeRecords = $app.findRecordsByFilter('ads_events', homeFilter, '-created', MAX_RECORDS, 0)
+  const sirinRecords = $app.findRecordsByFilter(
+    'ads_events',
+    sirinFilter,
+    '-created',
+    MAX_RECORDS,
+    0,
+  )
+  // Sempre recomputa as duas páginas com a MESMA fórmula, sem misturar
+  // visualizações de uma com cliques da outra (lógica inline: o JSVM do
+  // PocketBase não acessa funções de nível superior dentro de callbacks).
+  const buildStatsRow = (records) => {
+    const row = {
+      page_viewed: 0,
+      contents_viewed: 0,
+      amazon_outbound_click: 0,
+      exitRate: null,
+      opprefByEvent: {
+        page_viewed: { with: 0, without: 0 },
+        amazon_outbound_click: { with: 0, without: 0 },
+      },
+    }
+    records.forEach((r) => {
+      const name = r.getString('event_name')
+      if (
+        name === 'page_viewed' ||
+        name === 'contents_viewed' ||
+        name === 'amazon_outbound_click'
+      ) {
+        row[name] += 1
+      }
+      if (name === 'page_viewed' || name === 'amazon_outbound_click') {
+        if (r.getString('oppref')) {
+          row.opprefByEvent[name].with += 1
+        } else {
+          row.opprefByEvent[name].without += 1
+        }
+      }
+    })
+    row.exitRate = row.page_viewed > 0 ? row.amazon_outbound_click / row.page_viewed : null
+    return row
+  }
+
+  const comparisonRows = {
+    home: buildStatsRow(homeRecords),
+    sirin: buildStatsRow(sirinRecords),
+  }
+
   return c.json(200, {
     generatedAt: new Date().toISOString(),
     period: period,
+    page: pageFilter,
     truncated: records.length >= MAX_RECORDS,
     totals: totals,
     // Cliques na Amazon divididos pelas visualizações do MESMO período; null quando não há visualizações.
@@ -128,5 +217,6 @@ routerAdd('GET', '/backend/v1/ads-stats', (c) => {
     opprefByEvent: attribution,
     byDay: byDay,
     recent: recent,
+    comparison: comparisonRows,
   })
 })

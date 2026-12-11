@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react'
-import { Button } from '@/components/ui/button'
 import {
   fetchAdsStats,
+  PAGE_OPTIONS,
   PERIOD_OPTIONS,
   type AdsStats,
+  type AdsStatsPage,
   type AdsStatsPeriod,
 } from '@/services/adsStats'
 import pb from '@/lib/pocketbase/client'
-import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
 
 const EVENT_LABELS: Record<string, string> = {
-  page_viewed: 'Visualizações de página',
+  page_viewed: 'Visualizações',
   contents_viewed: 'Conteúdo visualizado',
-  amazon_outbound_click: 'Cliques na Amazon',
+  amazon_outbound_click: 'Cliques Amazon',
 }
 
 const PERIOD_LABELS: Record<AdsStatsPeriod, string> = {
@@ -22,33 +23,9 @@ const PERIOD_LABELS: Record<AdsStatsPeriod, string> = {
   all: 'Todo o período',
 }
 
-// Fuso America/Sao_Paulo: UTC-3, sem horário de verão.
-const BRT_OFFSET_MS = -3 * 60 * 60 * 1000
-
-const BRT_DAY = new Intl.DateTimeFormat('pt-BR', {
-  timeZone: 'America/Sao_Paulo',
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-})
-
-const BRT_DAY_TIME = new Intl.DateTimeFormat('pt-BR', {
-  timeZone: 'America/Sao_Paulo',
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-})
-
 // PocketBase devolve "2026-01-01 12:00:00.000Z" (espaço, sem T).
 function toMs(dateStr: string): number {
   return Date.parse(dateStr.replace(' ', 'T'))
-}
-
-/** Dia (YYYY-MM-DD) em America/Sao_Paulo correspondente ao timestamp. */
-function brtDay(dateStr: string): string {
-  return new Date(toMs(dateStr) + BRT_OFFSET_MS).toISOString().slice(0, 10)
 }
 
 /** "31/12/2025" — dia do registro em America/Sao_Paulo. */
@@ -70,17 +47,37 @@ function formatPercent(value: number | null): string {
   return `${(value * 100).toFixed(1)}%`
 }
 
+// Fuso America/Sao_Paulo: UTC-3, sem horário de verão.
+const BRT_OFFSET_MS = -3 * 60 * 60 * 1000
+
+const BRT_DAY = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: 'America/Sao_Paulo',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+})
+
+const BRT_DAY_TIME = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: 'America/Sao_Paulo',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
 export default function AdminDashboard({ onLogout }: { onLogout: () => void }) {
   const [stats, setStats] = useState<AdsStats | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [period, setPeriod] = useState<AdsStatsPeriod>('all')
+  const [page, setPage] = useState<AdsStatsPage>('all')
 
-  async function load(currentPeriod: AdsStatsPeriod) {
+  async function load(currentPeriod: AdsStatsPeriod, currentPage: AdsStatsPage) {
     setLoading(true)
     setError('')
     try {
-      setStats(await fetchAdsStats(currentPeriod))
+      setStats(await fetchAdsStats(currentPeriod, currentPage))
     } catch (err) {
       const status = (err as { status?: number })?.status
       if (status === 401 || status === 403) {
@@ -95,13 +92,18 @@ export default function AdminDashboard({ onLogout }: { onLogout: () => void }) {
   }
 
   useEffect(() => {
-    void load('all')
+    void load('all', 'all')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   function handlePeriodChange(next: AdsStatsPeriod) {
     setPeriod(next)
-    void load(next)
+    void load(next, page)
+  }
+
+  function handlePageChange(next: AdsStatsPage) {
+    setPage(next)
+    void load(period, next)
   }
 
   function handleLogout() {
@@ -109,12 +111,14 @@ export default function AdminDashboard({ onLogout }: { onLogout: () => void }) {
     onLogout()
   }
 
+  const pageOptions = PAGE_OPTIONS
+
   return (
     <div className="mx-auto w-full max-w-4xl p-6 flex flex-col gap-8">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">Painel administrativo</h1>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={() => void load(period)} disabled={loading}>
+          <Button variant="outline" onClick={() => void load(period, page)} disabled={loading}>
             Atualizar
           </Button>
           <Button variant="ghost" onClick={handleLogout}>
@@ -134,7 +138,7 @@ export default function AdminDashboard({ onLogout }: { onLogout: () => void }) {
         <>
           <section aria-labelledby="periodo" className="flex flex-col gap-3">
             <h2 id="periodo" className="text-lg font-semibold">
-              Período
+              Período e página
             </h2>
             <div role="group" aria-label="Selecionar período" className="flex flex-wrap gap-2">
               {PERIOD_OPTIONS.map((opt) => (
@@ -144,6 +148,19 @@ export default function AdminDashboard({ onLogout }: { onLogout: () => void }) {
                   size="sm"
                   aria-pressed={period === opt.value}
                   onClick={() => handlePeriodChange(opt.value)}
+                >
+                  {opt.label}
+                </Button>
+              ))}
+            </div>
+            <div role="group" aria-label="Selecionar página" className="flex flex-wrap gap-2">
+              {pageOptions.map((opt) => (
+                <Button
+                  key={opt.value}
+                  variant={page === opt.value ? 'default' : 'outline'}
+                  size="sm"
+                  aria-pressed={page === opt.value}
+                  onClick={() => handlePageChange(opt.value)}
                 >
                   {opt.label}
                 </Button>
@@ -163,7 +180,10 @@ export default function AdminDashboard({ onLogout }: { onLogout: () => void }) {
             <h2 id="totais" className="text-lg font-semibold">
               Totais
             </h2>
-            <p className="text-sm text-muted-foreground">Exibindo: {PERIOD_LABELS[stats.period]}</p>
+            <p className="text-sm text-muted-foreground">
+              Exibindo: {PERIOD_LABELS[stats.period]} ·{' '}
+              {pageOptions.find((o) => o.value === page)?.label}
+            </p>
             <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
               {Object.keys(EVENT_LABELS).map((key) => (
                 <div key={key} className="rounded-md border p-4">
@@ -179,7 +199,8 @@ export default function AdminDashboard({ onLogout }: { onLogout: () => void }) {
               </div>
             </dl>
             <p className="text-sm text-muted-foreground">
-              Cliques na Amazon ÷ visualizações de página do mesmo período.
+              Cliques na Amazon ÷ visualizações de página do mesmo período
+              {page !== 'all' ? ' desta página.' : ', somando as duas páginas.'}
             </p>
             <p className="text-sm text-muted-foreground">
               Essa métrica representa cliques no link da Amazon, não compras confirmadas.
@@ -214,6 +235,64 @@ export default function AdminDashboard({ onLogout }: { onLogout: () => void }) {
                 </dd>
               </div>
             </dl>
+          </section>
+
+          <section aria-labelledby="comparacao" className="flex flex-col gap-3">
+            <h2 id="comparacao" className="text-lg font-semibold">
+              Comparação entre páginas
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Calculada por página, respeitando o período selecionado. A taxa de saída de cada
+              coluna divide os cliques da página pelas visualizações da mesma página.
+            </p>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <caption className="sr-only">
+                  Comparação entre a página principal e a página Sirin,{' '}
+                  {PERIOD_LABELS[stats.period]}
+                </caption>
+                <thead>
+                  <tr className="border-b text-left">
+                    <th scope="col" className="py-2 pr-4">
+                      Indicador
+                    </th>
+                    <th scope="col" className="py-2 pr-4">
+                      Principal (/)
+                    </th>
+                    <th scope="col" className="py-2 pr-4">
+                      Sirin (/sirin)
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <ComparisonRow
+                    label="Visualizações"
+                    home={stats.comparison.home.page_viewed}
+                    sirin={stats.comparison.sirin.page_viewed}
+                  />
+                  <ComparisonRow
+                    label="Cliques Amazon"
+                    home={stats.comparison.home.amazon_outbound_click}
+                    sirin={stats.comparison.sirin.amazon_outbound_click}
+                  />
+                  <ComparisonRow
+                    label="Taxa de saída"
+                    home={formatPercent(stats.comparison.home.exitRate)}
+                    sirin={formatPercent(stats.comparison.sirin.exitRate)}
+                  />
+                  <ComparisonRow
+                    label="Cliques com oppref"
+                    home={stats.comparison.home.opprefByEvent.amazon_outbound_click.with}
+                    sirin={stats.comparison.sirin.opprefByEvent.amazon_outbound_click.with}
+                  />
+                  <ComparisonRow
+                    label="Cliques sem oppref"
+                    home={stats.comparison.home.opprefByEvent.amazon_outbound_click.without}
+                    sirin={stats.comparison.sirin.opprefByEvent.amazon_outbound_click.without}
+                  />
+                </tbody>
+              </table>
+            </div>
           </section>
 
           <section aria-labelledby="dias" className="flex flex-col gap-3">
@@ -304,5 +383,25 @@ export default function AdminDashboard({ onLogout }: { onLogout: () => void }) {
         </>
       )}
     </div>
+  )
+}
+
+function ComparisonRow({
+  label,
+  home,
+  sirin,
+}: {
+  label: string
+  home: string | number
+  sirin: string | number
+}) {
+  return (
+    <tr className="border-b">
+      <th scope="row" className="py-2 pr-4 text-left font-normal">
+        {label}
+      </th>
+      <td className="py-2 pr-4">{home}</td>
+      <td className="py-2 pr-4">{sirin}</td>
+    </tr>
   )
 }

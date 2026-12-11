@@ -107,10 +107,41 @@ export function getOppref(): string {
   return ''
 }
 
-// Track page_viewed once per visit
-export function trackPageView(): void {
+// FNV-1a (32 bits) em hex — hash determinístico usado para compor o event_id
+// de page_viewed por sessão + rota, estável entre recarregamentos da mesma aba.
+function hashString(input: string): string {
+  let h = 0x811c9dc5
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i)
+    h = Math.imul(h, 0x01000193)
+  }
+  return (h >>> 0).toString(16).padStart(8, '0')
+}
+
+// Caminho normalizado da rota atual ("/" ou "/sirin"): sem barra final
+// duplicada e sem query string. Usado na guarda por rota e no event_id.
+function currentRoutePath(): string {
+  let path = '/'
   try {
-    const hasTracked = window.sessionStorage.getItem('psicopata_page_viewed')
+    path = window.location.pathname || '/'
+  } catch {
+    path = '/'
+  }
+  if (path.length > 1 && path.endsWith('/')) {
+    path = path.replace(/\/+$/, '')
+    if (path === '') path = '/'
+  }
+  return path
+}
+
+// Track page_viewed uma vez por sessão E POR ROTA: "/" e "/sirin" registram
+// uma visualização cada; recarregar a mesma rota não registra de novo.
+export function trackPageView(): void {
+  const routePath = currentRoutePath()
+  const guardKey = `psicopata_page_viewed:${routePath}`
+
+  try {
+    const hasTracked = window.sessionStorage.getItem(guardKey)
     if (hasTracked === 'true') {
       return
     }
@@ -119,18 +150,21 @@ export function trackPageView(): void {
   }
 
   const visitId = getVisitId()
+  // event_id determinístico por sessão+rota (deduplicação Pixel <-> CAPI):
+  // visita diferente ou rota diferente => event_id diferente.
+  const eventId = `${visitId}_${hashString(`${visitId}|${routePath}`)}`
 
   // 1. Pixel event
   try {
     if (typeof window.oaiq === 'function') {
-      window.oaiq('measure', 'page_viewed', { type: 'contents' }, { event_id: visitId })
+      window.oaiq('measure', 'page_viewed', { type: 'contents' }, { event_id: eventId })
     }
   } catch (err) {
     console.warn('[pixel] page_viewed error:', err)
   }
 
   try {
-    window.sessionStorage.setItem('psicopata_page_viewed', 'true')
+    window.sessionStorage.setItem(guardKey, 'true')
   } catch {
     /* intentionally ignored */
   }
@@ -140,7 +174,7 @@ export function trackPageView(): void {
     const backendBase = import.meta.env.VITE_POCKETBASE_URL || ''
     const oppref = getOppref()
     const payload: Record<string, string> = {
-      event_id: visitId,
+      event_id: eventId,
       event_name: 'page_viewed',
       source_url: window.location.href,
     }

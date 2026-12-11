@@ -3,6 +3,9 @@ import pb from '@/lib/pocketbase/client'
 // Estatísticas do painel administrativo. Rota protegida no servidor (token + is_admin).
 export type AdsStatsPeriod = 'today' | '7d' | '30d' | 'all'
 
+// Filtro por página de origem (source_url gravado pelo hook ads_event).
+export type AdsStatsPage = 'all' | 'home' | 'sirin'
+
 export interface AdsStatsDay {
   day: string // YYYY-MM-DD, dia de America/Sao_Paulo
   page_viewed: number
@@ -17,9 +20,23 @@ export interface AdsStatsRecent {
   source_path: string
 }
 
+// Linha de uma única página (usada na comparação lado a lado).
+export interface AdsStatsRow {
+  page_viewed: number
+  contents_viewed: number
+  amazon_outbound_click: number
+  // Cliques ÷ visualizações da MESMA página; null quando não há visualizações.
+  exitRate: number | null
+  opprefByEvent: {
+    page_viewed: { with: number; without: number }
+    amazon_outbound_click: { with: number; without: number }
+  }
+}
+
 export interface AdsStats {
   generatedAt: string
   period: AdsStatsPeriod
+  page: AdsStatsPage
   truncated: boolean
   totals: {
     page_viewed: number
@@ -35,6 +52,11 @@ export interface AdsStats {
   }
   byDay: AdsStatsDay[]
   recent: AdsStatsRecent[]
+  // Comparação Principal vs Sirin, sempre presente, respeitando o período.
+  comparison: {
+    home: AdsStatsRow
+    sirin: AdsStatsRow
+  }
 }
 
 export const PERIOD_OPTIONS: { value: AdsStatsPeriod; label: string }[] = [
@@ -44,6 +66,17 @@ export const PERIOD_OPTIONS: { value: AdsStatsPeriod; label: string }[] = [
   { value: 'all', label: 'Todo o período' },
 ]
 
-export async function fetchAdsStats(period: AdsStatsPeriod = 'all'): Promise<AdsStats> {
-  return pb.send<AdsStats>(`/backend/v1/ads-stats?period=${period}`, { method: 'GET' })
+export const PAGE_OPTIONS: { value: AdsStatsPage; label: string }[] = [
+  { value: 'all', label: 'Todas as páginas' },
+  { value: 'home', label: 'Página principal (/)' },
+  { value: 'sirin', label: 'Página Sirin (/sirin)' },
+]
+
+export async function fetchAdsStats(
+  period: AdsStatsPeriod = 'all',
+  page: AdsStatsPage = 'all',
+): Promise<AdsStats> {
+  return pb.send<AdsStats>(`/backend/v1/ads-stats?period=${period}&page=${page}`, {
+    method: 'GET',
+  })
 }
